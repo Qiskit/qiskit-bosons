@@ -87,6 +87,11 @@
   [`atomic`](stubs/qiskit_bosons.circuit.BosonicGate.html.md#qiskit_bosons.circuit.BosonicGate.atomic) flag are not compared: they decide how the
   gate is broken down, not what it is.
 
+- The [`OperatorTrait`](stubs/qiskit_bosons.operators.OperatorTrait.html.md#qiskit_bosons.operators.OperatorTrait) protocol now declares `__truediv__` and `__itruediv__` instead of
+  `__div__` and `__idiv__`, matching what every operator class implements. Type checkers now
+  accept `op / x` and `op /= x` on values annotated as [`OperatorTrait`](stubs/qiskit_bosons.operators.OperatorTrait.html.md#qiskit_bosons.operators.OperatorTrait), and the
+  concrete operator classes now conform to the protocol.
+
 <a id="release-notes-upcoming-release-main-other-notes"></a>
 
 ### Other Notes
