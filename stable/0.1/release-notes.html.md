@@ -2,11 +2,18 @@
 
 # Release Notes
 
-<a id="release-notes-upcoming-release-stable-0-1"></a>
+<a id="release-notes-0-1-0"></a>
 
-## Upcoming release (`stable/0.1`)
+## 0.1.0
 
-<a id="release-notes-upcoming-release-stable-0-1-python-api-features"></a>
+<a id="release-notes-0-1-0-prelude"></a>
+
+### Prelude
+
+Qiskit Bosons 0.1.0 is the first non-preview release. The changes since the
+0.1.0a1 alpha are listed below.
+
+<a id="release-notes-0-1-0-python-api-features"></a>
 
 ### Python API Features
 
@@ -34,7 +41,7 @@
   two evolutions up to a tolerance on their times and their operators, and its instances are now
   hashable.
 
-<a id="release-notes-upcoming-release-stable-0-1-python-api-upgrade-notes"></a>
+<a id="release-notes-0-1-0-python-api-upgrade-notes"></a>
 
 ### Python API Upgrade Notes
 
@@ -49,7 +56,7 @@
   To keep the lowered circuit the same with and without the pass, write the operators of
   evolutions on the same modes in one order, for example in normal order.
 
-<a id="release-notes-upcoming-release-stable-0-1-build-system-changes"></a>
+<a id="release-notes-0-1-0-build-system-changes"></a>
 
 ### Build System Changes
 
@@ -72,7 +79,7 @@
     the new `_lib.abi3.so`) and the `python/qiskit_bosons.egg-info` directory (whose entry
     points go stale). `make pyext` and `make pyext-dev` delete both for you.
 
-<a id="release-notes-upcoming-release-stable-0-1-bug-fixes"></a>
+<a id="release-notes-0-1-0-bug-fixes"></a>
 
 ### Bug Fixes
 
@@ -92,7 +99,7 @@
   accept `op / x` and `op /= x` on values annotated as [`OperatorTrait`](stubs/qiskit_bosons.operators.OperatorTrait.html.md#qiskit_bosons.operators.OperatorTrait), and the
   concrete operator classes now conform to the protocol.
 
-<a id="release-notes-upcoming-release-stable-0-1-other-notes"></a>
+<a id="release-notes-0-1-0-other-notes"></a>
 
 ### Other Notes
 
