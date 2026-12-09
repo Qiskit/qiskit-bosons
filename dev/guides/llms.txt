@@ -3,7 +3,7 @@
 > Qiskit Bosons extends Qiskit with tools for working with bosonic systems: a bosonic operator data structure, a framework and library for encoding bosonic operators as qubit operators, and a framework and library for synthesizing bosonic quantum circuits, integrated into Qiskit's transpiler pipeline. The core is written in Rust and exposed through a first-party Python API.
 
 
-2026, Qiskit addons team
+2026, Qiskit Bosons team
 
 ## Pages in this subsection
 
