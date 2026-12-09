@@ -70,9 +70,11 @@ is in the [CITATION.cff](https://github.com/Qiskit/qiskit-bosons/blob/main/CITAT
 this project’s repository. GitHub’s “Cite this repository” button, in the
 sidebar of the repository page, exports it as BibTeX or APA.
 
-Each release is archived on [Zenodo](https://zenodo.org/) with its own DOI.
-Cite the release you used, so that your results can be reproduced with exactly
-that version.
+Each release is archived on Zenodo with its own DOI. Cite the release you used,
+so that your results can be reproduced with exactly that version. All releases
+share the DOI [10.5281/zenodo.25013594](https://doi.org/10.5281/zenodo.25013594), which always resolves to the latest
+one. Its Zenodo page lists the DOI of every release, and it is the one to use
+for citing the package as a whole.
 
 ## License
 
