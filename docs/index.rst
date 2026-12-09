@@ -98,6 +98,13 @@ share the DOI `10.5281/zenodo.25013594
 one. Its Zenodo page lists the DOI of every release, and it is the one to use
 for citing the package as a whole.
 
+Acknowledgments
+---------------
+
+We thank everyone whose discussions, advice, and feedback have shaped this
+package. They are listed in the `ACKNOWLEDGMENTS.md
+<https://github.com/Qiskit/qiskit-bosons/blob/main/ACKNOWLEDGMENTS.md>`_ file
+in this project's repository.
 
 License
 -------
