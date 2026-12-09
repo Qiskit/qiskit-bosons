@@ -65,8 +65,14 @@ for tracking requests and bugs.
 
 ## Citing this package
 
-If you use this package in your research, use the [CITATION.bib](https://github.com/Qiskit/qiskit-bosons/blob/main/CITATION.bib) file in
-this project’s repository to cite the appropriate reference(s).
+If you use this package in your research, please cite it. Its citation metadata
+is in the [CITATION.cff](https://github.com/Qiskit/qiskit-bosons/blob/main/CITATION.cff) file in
+this project’s repository. GitHub’s “Cite this repository” button, in the
+sidebar of the repository page, exports it as BibTeX or APA.
+
+Each release is archived on [Zenodo](https://zenodo.org/) with its own DOI.
+Cite the release you used, so that your results can be reproduced with exactly
+that version.
 
 ## License
 
