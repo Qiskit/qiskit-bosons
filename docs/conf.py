@@ -32,9 +32,9 @@ logging.getLogger("qiskit").setLevel(logging.WARNING)
 sys.path.insert(0, os.path.abspath(".."))
 
 project = "Qiskit Bosons"
-project_copyright = "2026, Qiskit addons team"
+project_copyright = "2026, Qiskit Bosons team"
 description = "An extension of Qiskit for working with bosonic systems"
-author = "Qiskit addons team"
+author = "Qiskit Bosons team"
 language = "en"
 release = metadata_version("qiskit-bosons")
 

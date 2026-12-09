@@ -264,7 +264,7 @@ the ref changes.</p>
 <h1>Qiskit Bosons documentation previews</h1>
 {sections}
 <footer>
-<p>Copyright &#169; {year}, Qiskit addons team</p>
+<p>Copyright &#169; {year}, Qiskit Bosons team</p>
 </footer>
 </main>
 </body>
