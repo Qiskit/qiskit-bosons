@@ -1,0 +1,4 @@
+---
+prelude: |
+    Qiskit Bosons 0.1.0 is the first non-preview release. The changes since the
+    0.1.0a1 alpha are listed below.
