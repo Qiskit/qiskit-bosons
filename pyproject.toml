@@ -53,7 +53,7 @@ dependencies = [
 Homepage = "https://github.com/Qiskit/qiskit-bosons"
 Repository = "https://github.com/Qiskit/qiskit-bosons"
 Issues = "https://github.com/Qiskit/qiskit-bosons/issues"
-Documentation = "https://quantum.cloud.ibm.com/docs/addons/qiskit-bosons"
+Documentation = "https://quantum.cloud.ibm.com/docs/tools/qiskit-bosons"
 
 # NOTE: this package currently declares no optional dependencies.
 #

@@ -29,7 +29,7 @@ it provides the following:
 
 ### Documentation
 
-[Documentation](https://quantum.cloud.ibm.com/docs/addons/qiskit-bosons) for this package will be
+[Documentation](https://quantum.cloud.ibm.com/docs/tools/qiskit-bosons) for this package will be
 available on IBM Quantum Platform.
 
 Until then, you can browse the docs of the development branch on
