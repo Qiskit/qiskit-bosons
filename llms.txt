@@ -9,4 +9,4 @@
 
 ## Released documentation
 
-- [Qiskit Bosons on the IBM Quantum Platform](https://quantum.cloud.ibm.com/docs/addons/qiskit-bosons): documentation of released versions, which the platform publishes with its own `llms.txt`
+- [Qiskit Bosons on the IBM Quantum Platform](https://quantum.cloud.ibm.com/docs/tools/qiskit-bosons): documentation of released versions, which the platform publishes with its own `llms.txt`
