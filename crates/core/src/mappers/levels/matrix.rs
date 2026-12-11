@@ -34,7 +34,8 @@
 
 use crate::mappers::levels::encoding::LevelBits;
 use crate::mappers::qk_obs::{
-    QK_BIT_TERM_ONE, QK_BIT_TERM_X, QK_BIT_TERM_Y, QK_BIT_TERM_ZERO, ffi_backend as ffi,
+    QK_BIT_TERM_ONE, QK_BIT_TERM_X, QK_BIT_TERM_Y, QK_BIT_TERM_ZERO, QkComplex64,
+    ffi_backend as ffi, pauli_sum, qk_coeff,
 };
 use num_complex::Complex64;
 
@@ -178,9 +179,107 @@ pub fn encode_matrix_element(
     terms
 }
 
+/// Composes two sums of terms that act on disjoint qubits into the sum of their products.
+///
+/// A term mapped system by system (one mode, one slot) is the tensor product of one sum of encoded
+/// terms per system. Because the systems occupy disjoint qubits, the product of two terms is just
+/// the union of their bit terms, with the coefficients multiplied. The products are listed with
+/// `factor` in the outer loop and `acc` in the inner one, and each lists the bit terms of `acc`
+/// first.
+pub(crate) fn compose_disjoint(acc: &[EncodedTerm], factor: &[EncodedTerm]) -> Vec<EncodedTerm> {
+    let mut composed = Vec::with_capacity(acc.len() * factor.len());
+    for (bits, coeff) in factor {
+        for (acc_bits, acc_coeff) in acc {
+            let mut merged = Vec::with_capacity(acc_bits.len() + bits.len());
+            merged.extend_from_slice(acc_bits);
+            merged.extend_from_slice(bits);
+            composed.push((merged, acc_coeff * coeff));
+        }
+    }
+    composed
+}
+
+/// Builds one observable on `num_qubits` qubits holding the sum of `terms`.
+///
+/// Terms with an exactly zero coefficient are skipped. Duplicates are *not* merged here: that is
+/// left to [`map_operator`](crate::mappers::qk_obs::map_operator), which canonicalizes each term's
+/// observable before accumulating it.
+pub(crate) fn encoded_sum(num_qubits: u32, terms: Vec<EncodedTerm>) -> *mut ffi::QkObs {
+    // `SparseObservable` requires each term's indices to be sorted ascending. A mapper that visits its
+    // systems in ascending order already produces them sorted; sort defensively anyway -- an unsorted
+    // index list is rejected by `qk_obs_new` at runtime, which would be a much harder failure to
+    // diagnose than a redundant sort.
+    let mut coeffs: Vec<QkComplex64> = Vec::with_capacity(terms.len());
+    let mut bit_terms: Vec<ffi::QkBitTerm> = Vec::new();
+    let mut indices: Vec<u32> = Vec::new();
+    let mut boundaries: Vec<usize> = vec![0];
+    for (mut bits, coeff) in terms {
+        if coeff == Complex64::new(0.0, 0.0) {
+            continue;
+        }
+        bits.sort_by_key(|(qubit, _)| *qubit);
+        coeffs.push(qk_coeff(coeff));
+        bit_terms.extend(bits.iter().map(|(_, bit_term)| *bit_term));
+        indices.extend(bits.iter().map(|(qubit, _)| *qubit));
+        boundaries.push(bit_terms.len());
+    }
+
+    pauli_sum(num_qubits, &coeffs, &bit_terms, &indices, &boundaries)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Composing multiplies the coefficients and concatenates the bit terms, `acc` first.
+    #[test]
+    fn test_compose_disjoint() {
+        let acc: Vec<EncodedTerm> = vec![
+            (vec![(0, QK_BIT_TERM_X)], Complex64::new(0.5, 0.0)),
+            (vec![(0, QK_BIT_TERM_Y)], Complex64::new(0.0, 0.5)),
+        ];
+        let factor: Vec<EncodedTerm> = vec![
+            (vec![(2, QK_BIT_TERM_ONE)], Complex64::new(2.0, 0.0)),
+            (vec![(3, QK_BIT_TERM_ZERO)], Complex64::new(-1.0, 0.0)),
+        ];
+        let composed = compose_disjoint(&acc, &factor);
+        let expected: Vec<EncodedTerm> = vec![
+            (
+                vec![(0, QK_BIT_TERM_X), (2, QK_BIT_TERM_ONE)],
+                Complex64::new(1.0, 0.0),
+            ),
+            (
+                vec![(0, QK_BIT_TERM_Y), (2, QK_BIT_TERM_ONE)],
+                Complex64::new(0.0, 1.0),
+            ),
+            (
+                vec![(0, QK_BIT_TERM_X), (3, QK_BIT_TERM_ZERO)],
+                Complex64::new(-0.5, 0.0),
+            ),
+            (
+                vec![(0, QK_BIT_TERM_Y), (3, QK_BIT_TERM_ZERO)],
+                Complex64::new(0.0, -0.5),
+            ),
+        ];
+        assert_eq!(composed.len(), expected.len());
+        for ((bits, coeff), (expected_bits, expected_coeff)) in composed.iter().zip(&expected) {
+            assert!(bits == expected_bits);
+            assert_eq!(coeff, expected_coeff);
+        }
+    }
+
+    /// The empty product is the unit, and composing with an empty sum gives zero.
+    #[test]
+    fn test_compose_disjoint_unit_and_zero() {
+        let unit: Vec<EncodedTerm> = vec![(Vec::new(), Complex64::new(1.0, 0.0))];
+        let factor: Vec<EncodedTerm> = vec![(vec![(1, QK_BIT_TERM_X)], Complex64::new(0.5, 0.0))];
+        let composed = compose_disjoint(&unit, &factor);
+        assert_eq!(composed.len(), 1);
+        assert!(composed[0].0 == factor[0].0);
+        assert_eq!(composed[0].1, factor[0].1);
+        assert!(compose_disjoint(&unit, &[]).is_empty());
+        assert!(compose_disjoint(&[], &factor).is_empty());
+    }
 
     /// Densifies a single-qubit factor's Pauli expansion into its 2x2 matrix.
     ///
