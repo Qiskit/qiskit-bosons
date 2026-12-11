@@ -81,8 +81,8 @@ class B2QSynthesis(GenericPass[BosonicDAGCircuit, DAGCircuit]):
           >>> # The encoding and the truncation are bound here, at transpile time -- the bosonic
           >>> # circuit upstream of this pass is independent of both.
           >>> spec = LevelSpec(2, "unary_projected")
-          >>> def mapper_fn(operator, num_qubits):
-          ...     return occupation_encoding(operator, spec, num_qubits)
+          >>> def mapper_fn(operator, num_modes):
+          ...     return occupation_encoding(operator, spec, spec.resolve(num_modes).total_width)
           >>> config = {
           ...     "Evolution": ("MapperFn", (mapper_fn,)),
           ...     "InitializeModes": ("Occupation", (spec,)),

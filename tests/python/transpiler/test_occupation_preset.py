@@ -555,10 +555,9 @@ class TestBoseHubbardDynamics(unittest.TestCase):
             OccupationB2QLayout,
         )
 
-        def mapper_fn(operator, num_qubits):
-            return occupation_encoding(
-                operator, LevelSpec(MAX_OCCUPATION, self.ENCODING), num_qubits
-            )
+        def mapper_fn(operator, num_modes):
+            spec = LevelSpec(MAX_OCCUPATION, self.ENCODING)
+            return occupation_encoding(operator, spec, spec.resolve(num_modes).total_width)
 
         def error_at(reps: int) -> float:
             synthesis = B2QSynthesis()

@@ -94,9 +94,9 @@ class DirectModeRotationSynthesis:
         """Runs this transpilation plugin."""
         modes, qreg = map_node_single_register(in_node, b2q_layout)
         generator = in_node.op.to_operator().relabel_modes(list(modes))
+        num_modes = next(len(breg) for breg in b2q_layout if in_node.qargs[0] in breg)
+        observable = self.mapper_fn(generator, num_modes).apply_layout(None, len(qreg))
         out_dag.apply_operation_back(
-            PauliEvolutionGate(
-                self.mapper_fn(generator, len(qreg)), time=1.0, synthesis=self.product_formula
-            ),
+            PauliEvolutionGate(observable, time=1.0, synthesis=self.product_formula),
             tuple(qreg),
         )

@@ -39,9 +39,9 @@ ENCODING = "unary_projected"
 SPEC = LevelSpec(MAX_OCCUPATION, ENCODING)
 
 
-def mapper_fn(operator, num_qubits):
-    """Maps the operator with the unary encoding at ``d = 3`` onto ``num_qubits`` qubits."""
-    return occupation_encoding(operator, SPEC, num_qubits)
+def mapper_fn(operator, num_modes):
+    """Maps the operator on ``num_modes`` modes with the unary encoding at ``d = 3``."""
+    return occupation_encoding(operator, SPEC, SPEC.resolve(num_modes).total_width)
 
 
 def test_custom_layout_is_installed_verbatim():

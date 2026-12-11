@@ -85,16 +85,15 @@ def generate_preset_occupation_pass_manager(spec: LevelSpec, **kwargs) -> MultiS
     )
 
 
-def _map(operator, num_qubits, *, spec):
-    """Adapts :func:`.occupation_encoding` to the ``(operator, num_qubits)`` mapper-fn signature.
+def _map(operator, num_modes, *, spec):
+    """Adapts :func:`.occupation_encoding` to the ``(operator, num_modes)`` mapper-fn signature.
 
     This is deliberately private and bound to the ``spec`` of the preset: the layout, the state
     preparation and the mapper all take that one object, so a mapper supplied from outside could
     never disagree with them. It is a module-level Python function, rather than a lambda or a
     ``partial`` of :func:`.occupation_encoding`, so that it can be pickled.
 
-    ``num_qubits`` is the width of the register the layout derived from the same ``spec``. The
-    mapper checks that the spec fits into it, so that a mismatch between the layout and the encoding
-    surfaces as a clear error here rather than as a confusing Pauli-index error.
+    The operator is mapped onto the qubits that ``spec`` assigns to ``num_modes`` modes; the
+    pipeline pads the result to the width of the register.
     """
-    return occupation_encoding(operator, spec, num_qubits)
+    return occupation_encoding(operator, spec, int(spec.resolve(num_modes).total_width))

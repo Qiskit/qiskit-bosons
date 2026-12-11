@@ -284,7 +284,7 @@ level is :math:`\lvert 1 \rangle`.
 
 The circuit has one :class:`~qiskit_bosons.circuit.library.Evolution` gate. Its ``synthesis``
 argument sets the product formula, which acts on the groups. To lower the circuit to qubits, you
-need a mapper function, which receives an operator and the number of qubits.
+need a mapper function, which receives an operator and the number of modes.
 ``occupation_mapper`` is the occupation encoding with the ``spec`` of this chain.
 ``expanded_mapper`` wraps it in :func:`.expand_projectors`, which a later section explains, and
 then in :func:`.group_wise`, which keeps the terms of each group together. The helper ``lowering``
