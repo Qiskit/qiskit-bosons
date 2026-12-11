@@ -65,6 +65,31 @@
 //! exactly between every pair of states within the truncation. A term in any other order can rise
 //! above both: `b_0 b†_0` has `rise = 1`, so it gives zero on the top sector instead of `n + 1`.
 //!
+//! # The symmetrized variant
+//!
+//! Under [`MultisetVariant::Symmetrized`] a Fock state with `T` bosons is the symmetric
+//! superposition of all orderings of its `T` labels and `p - T` empty labels over the slots. This
+//! is first quantization: the slots are `p` particles, each in one of `N + 1` single-particle
+//! states, and the empty label is one more of them, which holds the bosons that are not in any
+//! mode. On the symmetric subspace a normal-ordered, number-conserving term
+//! `b†_{c_1} .. b†_{c_r} b_{a_1} .. b_{a_r}` is
+//!
+//! ```text
+//! sum over distinct slots k_1, .., k_r of  prod_t |c_t + 1><a_t + 1|_{k_t}
+//! ```
+//!
+//! the familiar first-quantized form of an `r`-body operator. Which creator is paired with which
+//! annihilator does not matter on that subspace, since the annihilators commute. The empty label is
+//! never touched, so it acts as a reservoir: the total of all `N + 1` single-particle states stays
+//! `p`, and the term maps exactly on every sector of up to `p` bosons, without any truncation defect.
+//!
+//! The sum is the first-quantized form of a term in normal order only: read as written, `b_0 b†_0`
+//! would give `b†_0 b_0`, without the `+ 1`. So an operator that is not in normal order is
+//! refused rather than reordered, and the caller normal-orders it. A term that changes the boson
+//! number is refused too: it would have to move a particle out of or into the reservoir, which no
+//! sum over slots of the form above does. The mapped operator is defined on the symmetric subspace
+//! only; outside it, it is whatever the sum above happens to be.
+//!
 //! [`single_mode_matrix`]: crate::mappers::library::occupation::single_mode_matrix
 
 use crate::mappers::levels::encoding::LevelBits;
@@ -72,7 +97,7 @@ use crate::mappers::levels::matrix::{
     EncodedTerm, compose_disjoint, encode_matrix_element, encoded_sum,
 };
 use crate::mappers::multiset::spec::{
-    MultisetSpec, MultisetSpecError, MultisetVariant, SlotLayout,
+    MultisetSpec, MultisetSpecError, MultisetVariant, SlotLayout, mode_label,
 };
 use crate::mappers::qk_obs::{ffi_backend as ffi, map_operator, qk_coeff};
 use crate::operators::OperatorTrait;
@@ -107,8 +132,8 @@ struct Transition {
 /// # Errors
 ///
 /// Returns a [`MultisetSpecError`] if `op` acts on more modes than a fixed `spec` covers, if
-/// `num_qubits` is smaller than the register the slots need, or if the spec uses a variant that is
-/// not supported.
+/// `num_qubits` is smaller than the register the slots need, or if the spec uses the symmetrized
+/// variant and `op` is not in normal order or does not conserve the boson number.
 pub fn boson_multiset_encoding(
     op: &BosonOperator,
     spec: &MultisetSpec,
@@ -117,10 +142,14 @@ pub fn boson_multiset_encoding(
     // This also guards against out-of-range indices, which would otherwise reach `qk_obs_*` and
     // abort the process with a non-unwinding panic rather than raising.
     let (layout, num_qubits) = spec.mapping_layout(op.min_num_modes(), num_qubits)?;
-    if spec.variant() == MultisetVariant::Symmetrized {
-        return Err(MultisetSpecError::SymmetrizedNotSupported);
+    match spec.variant() {
+        MultisetVariant::Sorted => Ok(map_sorted(op, layout, num_qubits)),
+        MultisetVariant::Symmetrized => map_symmetrized(op, layout, num_qubits),
     }
+}
 
+/// Maps `op` under the sorted variant; see the module documentation.
+fn map_sorted(op: &BosonOperator, layout: SlotLayout, num_qubits: u32) -> *mut ffi::QkObs {
     let chunks = op.iter().flat_map(move |term| {
         let coeff = term.coeff;
         let mut transitions = sorted_transitions(term.actions, term.modes, layout).into_iter();
@@ -132,16 +161,109 @@ pub fn boson_multiset_encoding(
 
     // Each chunk is mapped without the coefficient of its term, which is applied in the one
     // `qk_obs_scaled_add_inplace` of `map_operator`, as the occupation mapper does.
-    Ok(map_operator(
-        chunks,
-        num_qubits,
-        |(coeff, transitions), num_qubits| {
-            (
-                map_transitions(transitions, num_qubits, layout),
-                qk_coeff(*coeff),
-            )
-        },
-    ))
+    map_operator(chunks, num_qubits, |(coeff, transitions), num_qubits| {
+        (
+            map_transitions(transitions, num_qubits, layout),
+            qk_coeff(*coeff),
+        )
+    })
+}
+
+/// Maps `op` under the symmetrized variant; see the module documentation.
+fn map_symmetrized(
+    op: &BosonOperator,
+    layout: SlotLayout,
+    num_qubits: u32,
+) -> Result<*mut ffi::QkObs, MultisetSpecError> {
+    // The sum over slots is the first-quantized form of a term in normal order only. The operator
+    // is not reordered here: that would map a different representation than the caller gave.
+    if !op.iter().all(|term| is_normal_ordered(term.actions)) {
+        return Err(MultisetSpecError::NotNormalOrdered);
+    }
+    if !op.conserves_particle_number() {
+        return Err(MultisetSpecError::NotNumberConserving);
+    }
+    Ok(map_operator(op.iter(), num_qubits, |term, num_qubits| {
+        (
+            map_symmetrized_term(term.actions, term.modes, num_qubits, layout),
+            qk_coeff(term.coeff),
+        )
+    }))
+}
+
+/// Maps one normal-ordered, number-conserving term under the symmetrized variant, whose coefficient
+/// is applied by the caller, onto a single observable.
+fn map_symmetrized_term(
+    actions: &[bool],
+    modes: &[u32],
+    num_qubits: u32,
+    layout: SlotLayout,
+) -> *mut ffi::QkObs {
+    // On the symmetric subspace any pairing of the creators with the annihilators gives the same
+    // operator, since each kind commutes among itself. Pairing them in sorted order makes the result
+    // independent of how the commuting operators are listed, and pairs a creator with an
+    // annihilator of the same mode wherever the term has both, which keeps that slot diagonal: a
+    // projector instead of a transfer, with fewer Pauli terms.
+    let mut creators = Vec::new();
+    let mut annihilators = Vec::new();
+    for (&is_creation, &mode) in actions.iter().zip(modes) {
+        if is_creation {
+            creators.push(mode);
+        } else {
+            annihilators.push(mode);
+        }
+    }
+    creators.sort_unstable();
+    annihilators.sort_unstable();
+    debug_assert_eq!(creators.len(), annihilators.len());
+
+    // Each pair moves one particle, in a slot of its own, from the label of `a_t` to that of `c_t`.
+    let transfers: Vec<(u32, u32)> = creators
+        .iter()
+        .zip(&annihilators)
+        .map(|(&c, &a)| (mode_label(c), mode_label(a)))
+        .collect();
+
+    let mut terms: Vec<EncodedTerm> = Vec::new();
+    for_each_arrangement(layout.num_slots, transfers.len(), &mut |slots| {
+        let factors = slots
+            .iter()
+            .zip(&transfers)
+            .map(|(&slot, &(row, col))| (slot, row, col));
+        terms.extend(slot_product(factors, 1.0, layout));
+    });
+    // The slots of an arrangement are not in ascending order, which `encoded_sum` sorts out.
+    encoded_sum(num_qubits, terms)
+}
+
+/// Whether a term is in normal order: no creator stands to the right of an annihilator.
+fn is_normal_ordered(actions: &[bool]) -> bool {
+    actions.windows(2).all(|pair| pair[0] || !pair[1])
+}
+
+/// Calls `visit` with every ordered choice of `count` distinct slots out of `num_slots`.
+///
+/// There are `num_slots! / (num_slots - count)!` of them, and none if `count > num_slots`.
+fn for_each_arrangement(num_slots: u32, count: usize, visit: &mut impl FnMut(&[u32])) {
+    fn recurse(
+        num_slots: u32,
+        chosen: &mut Vec<u32>,
+        count: usize,
+        visit: &mut impl FnMut(&[u32]),
+    ) {
+        if chosen.len() == count {
+            visit(chosen);
+            return;
+        }
+        for slot in 0..num_slots {
+            if !chosen.contains(&slot) {
+                chosen.push(slot);
+                recurse(num_slots, chosen, count, visit);
+                chosen.pop();
+            }
+        }
+    }
+    recurse(num_slots, &mut Vec::with_capacity(count), count, visit);
 }
 
 /// Returns the transitions of one term under the sorted variant: one per state it does not
@@ -375,6 +497,33 @@ mod tests {
         let normal = sorted_transitions(&[CRE, ANN], &[0, 0], layout);
         assert_eq!(normal.len(), 3);
         assert!(normal.iter().all(|t| t.row == t.col));
+    }
+
+    #[test]
+    fn test_for_each_arrangement() {
+        let mut seen = Vec::new();
+        for_each_arrangement(3, 2, &mut |slots| seen.push(slots.to_vec()));
+        assert_eq!(
+            seen,
+            vec![
+                vec![0, 1],
+                vec![0, 2],
+                vec![1, 0],
+                vec![1, 2],
+                vec![2, 0],
+                vec![2, 1]
+            ]
+        );
+        let count = |num_slots, count| {
+            let mut n = 0;
+            for_each_arrangement(num_slots, count, &mut |_| n += 1);
+            n
+        };
+        // the empty arrangement, once
+        assert_eq!(count(3, 0), 1);
+        assert_eq!(count(4, 1), 4);
+        assert_eq!(count(4, 3), 24);
+        assert_eq!(count(2, 3), 0);
     }
 
     /// An annihilator needs a boson; a term that needs more than the truncation is zero.

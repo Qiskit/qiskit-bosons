@@ -39,8 +39,10 @@ use qiskit_bosons_core::mappers::library::multiset::boson_multiset_encoding;
 /// Raises:
 ///     ValueError: if ``spec`` fixes its number of modes and ``op`` acts on a mode beyond the last.
 ///     ValueError: if ``num_qubits`` is smaller than the register the slots need.
-///     ValueError: if ``spec`` uses :attr:`.MultisetVariant.SYMMETRIZED`, which this mapper does
-///         not support yet.
+///     ValueError: if ``spec`` uses :attr:`.MultisetVariant.SYMMETRIZED` and ``op`` is not in
+///         normal order.
+///     ValueError: if ``spec`` uses :attr:`.MultisetVariant.SYMMETRIZED` and ``op`` does not
+///         conserve the boson number.
 ///
 /// .. rubric:: Definition
 ///
@@ -104,18 +106,44 @@ use qiskit_bosons_core::mappers::library::multiset::boson_multiset_encoding;
 /// boson can also change the labels of several slots at once, since inserting a label shifts every
 /// label after it, and each flipped bit expands into two Pauli terms, so a matrix element that
 /// flips :math:`f` qubits costs :math:`2^f` of them. The qubit count is logarithmic in :math:`N`,
-/// but the number of terms is not, and this is a property of the encoding, not of the mapper. This
-/// mapper is therefore an exact reference: for registers whose number of states is manageable, and
-/// for checking circuits that act on the sorted register directly. Trotterizing its output does not
-/// scale to large registers.
+/// but the number of terms is not, and this is a property of the encoding, not of the mapper. Under
+/// the sorted variant this mapper is therefore an exact reference: for registers whose number of
+/// states is manageable, and for checking circuits that act on the sorted register directly.
+/// Trotterizing its output does not scale to large registers. For number-conserving operators, the
+/// symmetrized variant below maps every term to a number of terms that does not depend on
+/// :math:`N`.
+///
+/// Under :attr:`.MultisetVariant.SYMMETRIZED`, the slots are particles in first quantization (see
+/// the variant for the details). On the symmetric subspace, a term in normal order that conserves
+/// the boson number takes its familiar first-quantized form,
+///
+/// .. math::
+///
+///    b^\dagger_{c_1} \cdots b^\dagger_{c_r} b_{a_1} \cdots b_{a_r}
+///    = \sum_{k_1, \ldots, k_r \text{ distinct}} \;
+///      \prod_{t=1}^{r} \lvert c_t + 1 \rangle\langle a_t + 1 \rvert_{k_t} \, ,
+///
+/// a sum over the ordered choices of :math:`r` distinct slots, each moving one particle from the
+/// label of mode :math:`a_t` to that of :math:`c_t`. A one-body term thus has :math:`p` slot terms
+/// and a two-body term :math:`p (p - 1)`, however many modes there are, so this variant scales far
+/// better than the sorted one. This is the form of a term in normal order only: read as written,
+/// :math:`b b^\dagger` would map to :math:`b^\dagger b`, without the :math:`+ 1`. So the operator
+/// must be in normal order, and the mapper raises an error rather than reorder it; bring it into
+/// that form with :meth:`~.BosonOperator.normal_ordered`. An operator that changes the boson number
+/// has no such form and raises an error too. The mapped operator maps the symmetric subspace to
+/// itself, so a circuit has to prepare a symmetric state for it to apply.
 ///
 /// .. _multiset-truncation:
 ///
 /// .. rubric:: Truncation
 ///
-/// The product of ladder operators is truncated **step by step**, as for
-/// :func:`~qiskit_bosons.mappers.library.occupation_encoding`: a creation operator applied to a
-/// state that already holds :math:`p` bosons leaves the truncated space and gives zero.
+/// Under :attr:`.MultisetVariant.SYMMETRIZED` there is **no** truncation defect: the reservoir holds
+/// the bosons that are in no mode, so a number-conserving operator in normal order acts exactly on
+/// every sector of up to :math:`p` bosons.
+///
+/// Under :attr:`.MultisetVariant.SORTED` the product of ladder operators is truncated **step by
+/// step**, as for :func:`~qiskit_bosons.mappers.library.occupation_encoding`: a creation operator
+/// applied to a state that already holds :math:`p` bosons leaves the truncated space and gives zero.
 /// Every other step is exact, so a term differs from the untruncated one only where its boson
 /// number rises above :math:`p` along the way:
 ///
@@ -136,7 +164,8 @@ use qiskit_bosons_core::mappers::library::multiset::boson_multiset_encoding;
 ///    suffices if the operator is in normal order. A term in another order, such as
 ///    :math:`b b^\dagger`, passes through one more boson on its way and is truncated on the top
 ///    sector, as above. Bring an operator into normal order with
-///    :meth:`~.BosonOperator.normal_ordered` before mapping it.
+///    :meth:`~.BosonOperator.normal_ordered` before mapping it. Under
+///    :attr:`.MultisetVariant.SYMMETRIZED`, an operator in another order raises an error.
 ///
 /// .. rubric:: Usage
 ///
@@ -171,6 +200,22 @@ use qiskit_bosons_core::mappers::library::multiset::boson_multiset_encoding;
 ///
 /// These are the states with a boson in mode 0, each weighted by the number of its bosons in mode
 /// 0. The vacuum and :math:`\lvert 0, 1 \rangle` have no term, as their eigenvalue is zero.
+///
+/// Under the symmetrized variant the same operator is a sum over the slots, one term per slot
+/// projecting it onto the label of mode 0, and number-changing operators are refused:
+///
+/// .. doctest::
+///
+///     >>> symmetrized = MultisetSpec(2, "symmetrized", num_modes=2)
+///     >>> sorted(label for label, _, _ in multiset_encoding(n0, symmetrized).to_sparse_list())
+///     ['10', '10']
+///     >>> multiset_encoding(BosonOperator.from_dict({(cre(0),): 1.0}), symmetrized)
+///     Traceback (most recent call last):
+///         ...
+///     ValueError: the symmetrized variant maps only operators that conserve the boson number; ...
+///
+/// Each of the two terms acts on the two qubits of one slot, ``1`` on its qubit 0 and ``0`` on its
+/// qubit 1, which is the projector onto the label 1.
 #[gen_stub_pyfunction(module = "qiskit_bosons._lib.mappers.mappers_library.multiset")]
 #[pyfunction(name = "multiset_encoding")]
 #[pyo3(signature = (op, spec, num_qubits=None))]

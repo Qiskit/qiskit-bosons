@@ -281,8 +281,114 @@ class TestLayout(unittest.TestCase):
         self.assertEqual(obs.num_qubits, 4)
         self.assertEqual(len(obs.coeffs), 0)
 
-    def test_symmetrized_not_supported(self):
-        """The symmetrized variant has no mapper yet."""
-        op = operators(2)["hopping"]
-        with self.assertRaises(ValueError):
-            multiset_encoding(op, MultisetSpec(2, "symmetrized", num_modes=2))
+
+def symmetric_basis(num_modes: int, max_total: int) -> np.ndarray:
+    """The symmetrized Fock states as columns, in reference-matrix order.
+
+    Each is the normalized sum over the distinct orderings of its labels, the empty ones included,
+    with the bitstring of an ordering written out from the documented conventions.
+    """
+    width = num_modes.bit_length()
+    states = fock_states(num_modes, max_total)
+    basis = np.zeros((2 ** (max_total * width), len(states)))
+    for col, state in enumerate(states):
+        labels = [mode + 1 for mode, count in enumerate(state) for _ in range(count)]
+        labels += [0] * (max_total - len(labels))
+        orderings = set(itertools.permutations(labels))
+        for ordering in orderings:
+            code = sum(label << (slot * width) for slot, label in enumerate(ordering))
+            basis[code, col] = 1.0 / np.sqrt(len(orderings))
+    return basis
+
+
+def conserving_operators(num_modes: int) -> dict[str, BosonOperator]:
+    """Number-conserving operators on ``num_modes`` modes, in and out of normal order."""
+    ops = {
+        name: op
+        for name, op in operators(num_modes).items()
+        if name
+        in ("identity", "number", "anti_normal", "hopping", "complex_hopping", "interaction")
+    }
+    ops["self_interaction"] = BosonOperator.from_dict({(cre(0), cre(0), ann(0), ann(0)): 0.5})
+    ops["out_of_order"] = BosonOperator.from_dict(
+        {(ann(0), cre(0), ann(0), cre(0)): 1.0, (ann(num_modes - 1), cre(0)): 0.5 - 0.5j}
+    )
+    if num_modes > 2:
+        ops["two_body_hopping"] = BosonOperator.from_dict(
+            {(cre(0), cre(2), ann(1), ann(1)): 1.0, (cre(1), cre(1), ann(2), ann(0)): 1.0}
+        )
+    return ops
+
+
+class TestSymmetrized(unittest.TestCase):
+    """The symmetrized variant, on the symmetric subspace."""
+
+    def test_faithful_and_exact(self):
+        """On the symmetric subspace, the mapped operator is the untruncated one, at every sector."""
+        for num_modes, max_total in SIZES:
+            spec = MultisetSpec(max_total, "symmetrized", num_modes=num_modes)
+            basis = symmetric_basis(num_modes, max_total)
+            for name, op in conserving_operators(num_modes).items():
+                with self.subTest(op=name, num_modes=num_modes, max_total=max_total):
+                    matrix = dense(multiset_encoding(op.normal_ordered(), spec))
+                    np.testing.assert_allclose(
+                        basis.T @ matrix @ basis,
+                        TestTruncation.untruncated(op, num_modes, max_total),
+                        atol=1e-12,
+                    )
+
+    def test_symmetric_subspace_is_invariant(self):
+        """The mapped operator maps the symmetric subspace to itself."""
+        for num_modes, max_total in SIZES:
+            spec = MultisetSpec(max_total, "symmetrized", num_modes=num_modes)
+            basis = symmetric_basis(num_modes, max_total)
+            projector = basis @ basis.T
+            for name, op in conserving_operators(num_modes).items():
+                with self.subTest(op=name, num_modes=num_modes, max_total=max_total):
+                    image = dense(multiset_encoding(op.normal_ordered(), spec)) @ basis
+                    np.testing.assert_allclose(image, projector @ image, atol=1e-12)
+
+    def test_not_normal_ordered_raises(self):
+        """An operator out of normal order is refused rather than reordered, whichever term is."""
+        spec = MultisetSpec(2, "symmetrized", num_modes=2)
+        for op in (
+            BosonOperator.from_dict({(ann(0), cre(0)): 1.0}),
+            BosonOperator.from_dict({(cre(0), ann(1)): 1.0, (ann(1), cre(0)): 1.0}),
+        ):
+            with self.subTest(op=op):
+                with self.assertRaisesRegex(ValueError, "normal order"):
+                    multiset_encoding(op, spec)
+                # the normal-ordered operator maps
+                multiset_encoding(op.normal_ordered(), spec)
+
+    def test_term_counts(self):
+        """A one-body term has one slot term per slot, a two-body one per ordered pair of slots."""
+        for max_total in (1, 2, 3):
+            spec = MultisetSpec(max_total, "symmetrized", num_modes=3)
+            with self.subTest(max_total=max_total):
+                number = BosonOperator.from_dict({(cre(0), ann(0)): 1.0})
+                self.assertEqual(len(multiset_encoding(number, spec).coeffs), max_total)
+                # distinct modes: the two orders of a pair of slots are different terms
+                pair = BosonOperator.from_dict({(cre(0), cre(1), ann(1), ann(0)): 1.0})
+                self.assertEqual(
+                    len(multiset_encoding(pair, spec).coeffs), max_total * (max_total - 1)
+                )
+
+    def test_number_changing_raises(self):
+        """An operator that changes the boson number is refused, whichever term does it."""
+        spec = MultisetSpec(2, "symmetrized", num_modes=2)
+        for op in (
+            operators(2)["creation"],
+            operators(2)["squeeze"],
+            BosonOperator.from_dict({(cre(0), ann(1)): 1.0, (ann(0),): 1e-3}),
+        ):
+            with self.subTest(op=op), self.assertRaises(ValueError):
+                multiset_encoding(op, spec)
+
+    def test_layout(self):
+        """The register is laid out as for the sorted variant."""
+        op = operators(3)["hopping"]
+        obs = multiset_encoding(op, MultisetSpec(3, "symmetrized"))
+        self.assertEqual(obs.num_qubits, MultisetSpec(3, "symmetrized", num_modes=2).total_width)
+        wide = multiset_encoding(op, MultisetSpec(3, "symmetrized"), num_qubits=obs.num_qubits + 1)
+        np.testing.assert_allclose(dense(wide), np.kron(np.eye(2), dense(obs)), atol=1e-12)
