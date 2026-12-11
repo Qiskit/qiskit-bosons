@@ -13,6 +13,7 @@
 use pyo3::prelude::*;
 use qiskit_pyo3_ffi as ffi;
 
+pub mod multiset;
 pub mod occupation;
 
 /// Converts a mapped `QkObs` into the Python `SparseObservable` that owns it.
@@ -33,6 +34,9 @@ pub(crate) unsafe fn into_py_obs(obs: *mut ffi::QkObs) -> Py<PyAny> {
 
 #[pymodule]
 pub mod mappers_library {
+    #[pymodule_export]
+    use super::multiset::multiset;
+
     #[pymodule_export]
     use super::occupation::occupation;
 }

@@ -33,12 +33,24 @@ consequences.
    :toctree: ../stubs/
 
    occupation_encoding
+
+:func:`multiset_encoding` truncates the *total* boson number instead, as a
+:class:`~qiskit_bosons.mappers.MultisetSpec` describes, and stores a Fock state as the labels of the
+modes of its bosons. Its qubit count is logarithmic in the number of modes, which pays off for many
+modes and few bosons.
+
+.. autosummary::
+   :toctree: ../stubs/
+
+   multiset_encoding
 """
 
 from __future__ import annotations
 
+from qiskit_bosons._lib.mappers.mappers_library.multiset import multiset_encoding
 from qiskit_bosons._lib.mappers.mappers_library.occupation import occupation_encoding
 
 __all__ = [
+    "multiset_encoding",
     "occupation_encoding",
 ]

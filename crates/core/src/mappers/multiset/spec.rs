@@ -68,6 +68,8 @@ pub enum MultisetSpecError {
     BitCountMismatch { expected: usize, got: usize },
     #[error("expected {expected} labels, one per slot, but got {got}")]
     SlotCountMismatch { expected: usize, got: usize },
+    #[error("mapping under the symmetrized variant is not supported yet")]
+    SymmetrizedNotSupported,
 }
 
 /// How the labels of a Fock state are arranged on the slots.
