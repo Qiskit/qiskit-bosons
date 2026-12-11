@@ -12,4 +12,5 @@
 
 pub mod levels;
 pub mod library;
+pub mod multiset;
 pub(crate) mod qk_obs;
