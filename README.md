@@ -29,10 +29,10 @@ it provides the following:
 
 ### Documentation
 
-[Documentation](https://quantum.cloud.ibm.com/docs/tools/qiskit-bosons) for this package will be
+[Documentation](https://quantum.cloud.ibm.com/docs/tools/qiskit-bosons) for this package is
 available on IBM Quantum Platform.
 
-Until then, you can browse the docs of the development branch on
+You can also preview the docs of the development branch on
 [GitHub Pages](https://qiskit.github.io/qiskit-bosons/dev/index.html). Previews of the development
 branch and of labeled pull requests are published there by CI; see
 [`docs/README.md`](docs/README.md#previews).
@@ -119,11 +119,10 @@ package as a whole.
 
 ### Deprecation policy
 
-This package follows [semantic versioning](https://semver.org/) and is guided by the principles in
-[Qiskit's deprecation policy](https://github.com/Qiskit/qiskit/blob/main/DEPRECATION.md). Breaking
-changes are made only occasionally, to improve the user experience. When possible, old interfaces are
-kept and marked as deprecated for as long as they can co-exist with the new ones. Each substantial
-improvement, breaking change, or deprecation is documented in the
-[release notes](https://qiskit.github.io/qiskit-bosons/dev/release-notes.html).
+This package follows [semantic versioning](https://semver.org/). Breaking changes are made only
+occasionally, to improve the user experience. When possible, old interfaces are kept and marked as
+deprecated for as long as they can co-exist with the new ones. Each substantial improvement,
+breaking change, or deprecation is documented in the
+[release notes](https://quantum.cloud.ibm.com/docs/api/qiskit-bosons/release-notes).
 
 <!-- vim: set tw=100: -->
