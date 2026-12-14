@@ -54,17 +54,6 @@ qubit space to be interpretable. Furthermore, the bosonic circuit representation
 cannot make any assumptions about the truncation and boson-to-qubit encoding
 applied later on. Both enter only at transpile time.
 
-Deprecation policy
-------------------
-
-We follow `semantic versioning <https://semver.org/>`_ and are guided by the principles in
-`Qiskit's deprecation policy <https://github.com/Qiskit/qiskit/blob/main/DEPRECATION.md>`_.
-We may occasionally make breaking changes in order to improve the user experience.
-When possible, we will keep old interfaces and mark them as deprecated, as long as they can co-exist with the
-new ones.
-Each substantial improvement, breaking change, or deprecation will be documented in the
-:doc:`release notes <release-notes>`.
-
 
 Contributing
 ------------
@@ -78,7 +67,7 @@ in the root of this project's repository.
 By participating, you are expected to uphold Qiskit's `code of conduct
 <https://github.com/Qiskit/qiskit/blob/main/CODE_OF_CONDUCT.md>`_.
 
-We use `GitHub issues <https://github.com/Qiskit/qiskit-bosons/issues/new/choose>`_
+This package uses `GitHub issues <https://github.com/Qiskit/qiskit-bosons/issues/new/choose>`_
 for tracking requests and bugs.
 
 
@@ -103,6 +92,16 @@ License
 -------
 
 `Apache License 2.0 <https://github.com/Qiskit/qiskit-bosons/blob/main/LICENSE.txt>`_
+
+
+Deprecation policy
+------------------
+
+This package follows `semantic versioning <https://semver.org/>`_. Breaking changes
+are made only occasionally, to improve the user experience. When possible, old
+interfaces are kept and marked as deprecated for as long as they can co-exist
+with the new ones. Each substantial improvement, breaking change, or deprecation
+is documented in the :ref:`release notes`.
 
 
 .. toctree::
