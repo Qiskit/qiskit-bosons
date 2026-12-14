@@ -51,6 +51,7 @@ needs to be placed in the ``b2q_layout`` field of the
    :toctree: ../stubs/
 
    CustomB2QLayout
+   MultisetB2QLayout
    OccupationB2QLayout
 
 .. _qiskit_bosons-transpiler-passes-synthesis:
@@ -73,7 +74,7 @@ The main logic for mapping a :class:`.BosonicDAGCircuit` to a
    ~synthesis.b2q_synthesis.B2QSynthesisConfig
 """
 
-from .layout import CustomB2QLayout, OccupationB2QLayout
+from .layout import CustomB2QLayout, MultisetB2QLayout, OccupationB2QLayout
 from .optimization import (
     B2BSynthesis,
     B2BSynthesisConfig,
@@ -87,6 +88,7 @@ from .synthesis import (
     B2QSynthesisPluginManager,
     MapperArgumentChangedWarning,
     MapperFnEvolutionSynthesis,
+    MultisetInitializeModesSynthesis,
     OccupationInitializeModesSynthesis,
     expand_projectors,
     group_wise,
@@ -104,6 +106,8 @@ __all__ = [
     "MapperArgumentChangedWarning",
     "MapperFnEvolutionSynthesis",
     "MergeEvolutions",
+    "MultisetB2QLayout",
+    "MultisetInitializeModesSynthesis",
     "OccupationB2QLayout",
     "OccupationInitializeModesSynthesis",
     "RelabelModes",

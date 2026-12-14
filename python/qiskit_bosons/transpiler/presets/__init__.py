@@ -24,10 +24,13 @@ This module provides functions for generating pre-defined transpiler pipelines.
    :toctree: ../stubs/
 
    generate_preset_occupation_pass_manager
+   generate_preset_multiset_pass_manager
 """
 
+from .multiset import generate_preset_multiset_pass_manager
 from .occupation import generate_preset_occupation_pass_manager
 
 __all__ = [
+    "generate_preset_multiset_pass_manager",
     "generate_preset_occupation_pass_manager",
 ]
