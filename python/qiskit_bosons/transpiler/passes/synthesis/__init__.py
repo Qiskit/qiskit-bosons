@@ -95,6 +95,7 @@ choose that order:
 
 from .b2q_synthesis import B2QSynthesis, B2QSynthesisConfig
 from .evolution import (
+    MapperArgumentChangedWarning,
     MapperFnEvolutionSynthesis,
     MapperFunction,
     expand_projectors,
@@ -109,6 +110,7 @@ __all__ = [
     "B2QSynthesisConfig",
     "B2QSynthesisPlugin",
     "B2QSynthesisPluginManager",
+    "MapperArgumentChangedWarning",
     "MapperFnEvolutionSynthesis",
     "MapperFunction",
     "OccupationInitializeModesSynthesis",

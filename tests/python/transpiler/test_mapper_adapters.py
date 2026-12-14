@@ -50,11 +50,11 @@ from ..trotter_support import (
 )
 
 TIME = 0.8
-NUM_QUBITS = NUM_SITES * (MAX_OCCUPATION + 1)  # unary: one qubit per level
 
 
-def _map(operator, num_qubits=NUM_QUBITS, *, encoding="unary_projected"):
-    return occupation_encoding(operator, LevelSpec(MAX_OCCUPATION, encoding), num_qubits)
+def _map(operator, num_modes=NUM_SITES, *, encoding="unary_projected"):
+    spec = LevelSpec(MAX_OCCUPATION, encoding)
+    return occupation_encoding(operator, spec, spec.resolve(num_modes).total_width)
 
 
 def _max_imag(observable: SparseObservable) -> float:
@@ -140,36 +140,36 @@ class TestTheMapperMergesItsOwnResult:
 class TestSimplify:
     def test_it_yields_a_canonical_term_order(self):
         operator = bose_hubbard()
-        assert _labels(simplify(_map)(operator, NUM_QUBITS)) == _labels(_map(operator).simplify())
+        assert _labels(simplify(_map)(operator, NUM_SITES)) == _labels(_map(operator).simplify())
 
     def test_the_value_is_unchanged(self):
         operator = bose_hubbard()
-        diff = (simplify(_map)(operator, NUM_QUBITS) - _map(operator)).simplify()
+        diff = (simplify(_map)(operator, NUM_SITES) - _map(operator)).simplify()
         assert len(diff) == 0
 
     def test_it_is_idempotent(self):
-        once = simplify(_map)(bose_hubbard(), NUM_QUBITS)
-        twice = simplify(simplify(_map))(bose_hubbard(), NUM_QUBITS)
+        once = simplify(_map)(bose_hubbard(), NUM_SITES)
+        twice = simplify(simplify(_map))(bose_hubbard(), NUM_SITES)
         assert _labels(twice) == _labels(once)
 
 
 class TestGroupWise:
     def test_the_sum_is_the_same_operator(self):
         operator = bose_hubbard()
-        diff = (group_wise(_map)(operator, NUM_QUBITS) - _map(operator)).simplify()
+        diff = (group_wise(_map)(operator, NUM_SITES) - _map(operator)).simplify()
         assert len(diff) == 0
 
     def test_an_ungrouped_operator_is_mapped_in_one_go(self):
         operator = bose_hubbard()
         operator.groups = None
-        assert _labels(group_wise(_map)(operator, NUM_QUBITS)) == _labels(_map(operator))
+        assert _labels(group_wise(_map)(operator, NUM_SITES)) == _labels(_map(operator))
 
     def test_terms_of_one_group_come_out_adjacent(self):
         """Mapping group by group concatenates the images, so no group's terms are interleaved."""
         operator = bose_hubbard()
         groups = operator.split_out_groups()
         images = [_labels(_map(group)) for group in groups]
-        out = _labels(group_wise(_map)(operator, NUM_QUBITS))
+        out = _labels(group_wise(_map)(operator, NUM_SITES))
         start = 0
         for image in images:
             assert out[start : start + len(image)] == image
@@ -179,13 +179,35 @@ class TestGroupWise:
     def test_every_group_maps_to_real_coefficients(self):
         for group in bose_hubbard().split_out_groups():
             assert _max_imag(_map(group)) == 0.0
-        assert _max_imag(group_wise(_map)(bose_hubbard(), NUM_QUBITS)) == 0.0
+        assert _max_imag(group_wise(_map)(bose_hubbard(), NUM_SITES)) == 0.0
 
     def test_a_non_hermitian_group_leaves_imaginary_coefficients(self):
         """The documented caution: grouping must keep each group Hermitian."""
         operator = bose_hubbard()
         operator.groups = list(range(len(operator)))  # one term per group
-        assert _max_imag(group_wise(_map)(operator, NUM_QUBITS)) > 0.0
+        assert _max_imag(group_wise(_map)(operator, NUM_SITES)) > 0.0
+
+    def test_every_group_is_given_the_number_of_modes_and_the_mapper_sets_the_width(self):
+        """Unary needs three qubits per mode, so the width of the sum is not the number of modes."""
+        received = []
+
+        def recording(operator, num_modes):
+            received.append(num_modes)
+            return _map(operator, num_modes)
+
+        operator = bose_hubbard()
+        image = group_wise(recording)(operator, NUM_SITES)
+        assert received == [NUM_SITES] * len(operator.split_out_groups())
+        assert image.num_qubits == NUM_SITES * (MAX_OCCUPATION + 1)
+        assert len((image - _map(operator)).simplify()) == 0
+
+    def test_an_operator_without_terms_is_mapped_in_one_go(self):
+        """An empty operator has groups but none to split out, so the mapper sets the width."""
+        empty = BosonOperator.from_terms_with_groups([])
+        assert empty.has_groups()
+        image = group_wise(_map)(empty, NUM_SITES)
+        assert image.num_qubits == NUM_SITES * (MAX_OCCUPATION + 1)
+        assert np.allclose(np.asarray(image.coeffs), 0.0)
 
 
 class TestThePluginPreservesTheMapperOrder:
@@ -193,18 +215,18 @@ class TestThePluginPreservesTheMapperOrder:
         """Neither simplified nor re-sorted: the order is part of the mapper's output."""
         operator = bose_hubbard()
         lowered = _pipeline(group_wise(_map)).run(evolution_circuit(operator, TIME))
-        assert _labels(_gate_operator(lowered)) == _labels(group_wise(_map)(operator, NUM_QUBITS))
+        assert _labels(_gate_operator(lowered)) == _labels(group_wise(_map)(operator, NUM_SITES))
 
     def test_the_default_mapper_order_is_not_the_canonical_one(self):
         """Guards the test above: if both orders coincided it would prove nothing."""
-        grouped = group_wise(_map)(bose_hubbard(), NUM_QUBITS)
+        grouped = group_wise(_map)(bose_hubbard(), NUM_SITES)
         assert _labels(grouped) != _labels(grouped.simplify())
 
     def test_wrapping_in_simplify_pins_the_canonical_order(self):
         operator = bose_hubbard()
         lowered = _pipeline(simplify(group_wise(_map))).run(evolution_circuit(operator, TIME))
         assert _labels(_gate_operator(lowered)) == _labels(
-            group_wise(_map)(operator, NUM_QUBITS).simplify()
+            group_wise(_map)(operator, NUM_SITES).simplify()
         )
 
     def test_a_mapper_returning_complex_coefficients_is_rejected_by_qiskit(self):

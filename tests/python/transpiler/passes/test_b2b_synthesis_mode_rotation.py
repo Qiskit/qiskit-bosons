@@ -139,8 +139,8 @@ def test_the_same_decomposition_serves_every_encoding():
 def _pipeline(spec: LevelSpec, *, decomposition=None, direct=False) -> MultiStagePassManager:
     """A hand-built pipeline, with the mode rotation either decomposed or mapped directly."""
 
-    def mapper_fn(operator, num_qubits):
-        return occupation_encoding(operator, spec, num_qubits)
+    def mapper_fn(operator, num_modes):
+        return occupation_encoding(operator, spec, spec.resolve(num_modes).total_width)
 
     synthesis = B2QSynthesis()
     synthesis.methods["Evolution"] = MapperFnEvolutionSynthesis(mapper_fn)

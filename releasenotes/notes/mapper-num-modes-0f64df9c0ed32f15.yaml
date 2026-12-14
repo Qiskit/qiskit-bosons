@@ -1,0 +1,24 @@
+---
+upgrade:
+  - |
+    The second argument that :class:`~qiskit_bosons.transpiler.passes.MapperFnEvolutionSynthesis`
+    passes to its :attr:`~qiskit_bosons.transpiler.passes.MapperFnEvolutionSynthesis.mapper_fn` is
+    now the number of modes of the bosonic register. It used to be the number of qubits of the
+    register that encodes it. A mapper that computes a width from this number has to be updated, for
+    example one that passes it on to :func:`~qiskit_bosons.mappers.library.occupation_encoding` as
+    ``num_qubits``. Map at the width that the spec needs for that many modes instead::
+
+        def mapper_fn(operator, num_modes):
+            return occupation_encoding(operator, spec, spec.resolve(num_modes).total_width)
+
+    The plugin pads the result of the mapper with the identity to the width of the qubit register,
+    so the surplus qubits of a wider register stay idle, and raises a ``ValueError`` if the result
+    has more qubits than the register. Where the number of modes differs from the number of qubits,
+    which is the case for every occupation encoding with more than one qubit per mode, the plugin
+    emits a ``MapperArgumentChangedWarning``. Once your mapper is updated, silence it with::
+
+        from qiskit_bosons.transpiler.passes import MapperArgumentChangedWarning
+        warnings.filterwarnings("ignore", category=MapperArgumentChangedWarning)
+
+    This warning class is transitional: it, and the warning itself, may be removed in any future
+    release without a further deprecation period.
