@@ -538,8 +538,8 @@ below:</p>
 <span class="gp">&gt;&gt;&gt;</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">spec</span> <span class="o">=</span> <span class="n">LevelSpec</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="s2">"gray"</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt;</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="k">def</span><span class="w"> </span><span class="nf">mapper_fn</span><span class="p">(</span><span class="n">operator</span><span class="p">,</span> <span class="n">num_qubits</span><span class="p">):</span>
-<span class="gp">... </span>    <span class="k">return</span> <span class="n">occupation_encoding</span><span class="p">(</span><span class="n">operator</span><span class="p">,</span> <span class="n">spec</span><span class="p">,</span> <span class="n">num_qubits</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">def</span><span class="w"> </span><span class="nf">mapper_fn</span><span class="p">(</span><span class="n">operator</span><span class="p">,</span> <span class="n">num_modes</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="k">return</span> <span class="n">occupation_encoding</span><span class="p">(</span><span class="n">operator</span><span class="p">,</span> <span class="n">spec</span><span class="p">,</span> <span class="n">spec</span><span class="o">.</span><span class="n">resolve</span><span class="p">(</span><span class="n">num_modes</span><span class="p">)</span><span class="o">.</span><span class="n">total_width</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt;</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">synthesis</span> <span class="o">=</span> <span class="n">B2QSynthesis</span><span class="p">()</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">synthesis</span><span class="o">.</span><span class="n">methods</span><span class="p">[</span><span class="s2">"Evolution"</span><span class="p">]</span> <span class="o">=</span> <span class="n">MapperFnEvolutionSynthesis</span><span class="p">(</span><span class="n">mapper_fn</span><span class="p">)</span>
@@ -557,10 +557,10 @@ below:</p>
 <span class="go">True</span>
 </pre></div>
 </div>
-<p>The mapper function receives an operator and the width of the register that the layout derived, and
-returns a <a class="reference external" href="https://quantum.cloud.ibm.com/docs/api/qiskit/qiskit.quantum_info.SparseObservable" title="(in Qiskit v2.6)"><code class="xref py py-class docutils literal notranslate"><span class="pre">SparseObservable</span></code></a>. Because it is given the width, passing
-<code class="docutils literal notranslate"><span class="pre">num_qubits</span></code> on to <a class="reference internal" href="../stubs/qiskit_bosons.mappers.library.occupation_encoding.html#qiskit_bosons.mappers.library.occupation_encoding" title="qiskit_bosons.mappers.library.occupation_encoding"><code class="xref py py-func docutils literal notranslate"><span class="pre">occupation_encoding()</span></code></a> makes the mapper check that the spec fits the
-register, so a mismatch between the layout and the encoding fails with a clear message.</p>
+<p>The mapper function receives an operator, in the mode indices of its whole register, and the number
+of modes of that register. It returns a <a class="reference external" href="https://quantum.cloud.ibm.com/docs/api/qiskit/qiskit.quantum_info.SparseObservable" title="(in Qiskit v2.6)"><code class="xref py py-class docutils literal notranslate"><span class="pre">SparseObservable</span></code></a> on as many
+qubits as the encoding needs for that many modes, and the plugin pads it with the identity to the
+width of the register that the layout derived.</p>
 </section>
 </section>
 <section id="advanced-workflows">
@@ -725,7 +725,9 @@ they are given, so the <code class="docutils literal notranslate"><span class="p
 DAG and not a finished circuit:</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">synthesis</span> <span class="o">=</span> <span class="n">B2QSynthesis</span><span class="p">()</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">synthesis</span><span class="o">.</span><span class="n">methods</span><span class="p">[</span><span class="s2">"Evolution"</span><span class="p">]</span> <span class="o">=</span> <span class="n">MapperFnEvolutionSynthesis</span><span class="p">(</span>
-<span class="gp">... </span>    <span class="k">lambda</span> <span class="n">operator</span><span class="p">,</span> <span class="n">num_qubits</span><span class="p">:</span> <span class="n">occupation_encoding</span><span class="p">(</span><span class="n">operator</span><span class="p">,</span> <span class="n">spec</span><span class="p">,</span> <span class="n">num_qubits</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="k">lambda</span> <span class="n">operator</span><span class="p">,</span> <span class="n">num_modes</span><span class="p">:</span> <span class="n">occupation_encoding</span><span class="p">(</span>
+<span class="gp">... </span>        <span class="n">operator</span><span class="p">,</span> <span class="n">spec</span><span class="p">,</span> <span class="n">spec</span><span class="o">.</span><span class="n">resolve</span><span class="p">(</span><span class="n">num_modes</span><span class="p">)</span><span class="o">.</span><span class="n">total_width</span>
+<span class="gp">... </span>    <span class="p">)</span>
 <span class="gp">... </span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">synthesis</span><span class="o">.</span><span class="n">methods</span><span class="p">[</span><span class="s2">"InitializeModes"</span><span class="p">]</span> <span class="o">=</span> <span class="n">OccupationInitializeModesSynthesis</span><span class="p">(</span><span class="n">spec</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">staged</span> <span class="o">=</span> <span class="n">MultiStagePassManager</span><span class="p">(</span>
@@ -791,7 +793,7 @@ against exact dynamics.</p></li>
             
             <a href="https://github.com/pradyunsg/furo">Furo</a>
             <div class="last-updated">
-              Last updated on 2026/12/10</div>
+              Last updated on 2026/12/14</div>
           </div>
           <div class="right-details">
             

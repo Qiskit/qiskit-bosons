@@ -615,7 +615,7 @@ occupied, and evolve it exactly under the Pauli form of the chain:</p>
 level is <span class="math">\(\lvert 1 \rangle\)</span>.</p>
 <p>The circuit has one <a class="reference internal" href="../stubs/qiskit_bosons.circuit.library.Evolution.html#qiskit_bosons.circuit.library.Evolution" title="qiskit_bosons.circuit.library.Evolution"><code class="xref py py-class docutils literal notranslate"><span class="pre">Evolution</span></code></a> gate. Its <code class="docutils literal notranslate"><span class="pre">synthesis</span></code>
 argument sets the product formula, which acts on the groups. To lower the circuit to qubits, you
-need a mapper function, which receives an operator and the number of qubits.
+need a mapper function, which receives an operator and the number of modes.
 <code class="docutils literal notranslate"><span class="pre">occupation_mapper</span></code> is the occupation encoding with the <code class="docutils literal notranslate"><span class="pre">spec</span></code> of this chain.
 <code class="docutils literal notranslate"><span class="pre">expanded_mapper</span></code> wraps it in <a class="reference internal" href="../stubs/qiskit_bosons.transpiler.passes.synthesis.expand_projectors.html#qiskit_bosons.transpiler.passes.synthesis.expand_projectors" title="qiskit_bosons.transpiler.passes.synthesis.expand_projectors"><code class="xref py py-func docutils literal notranslate"><span class="pre">expand_projectors()</span></code></a>, which a later section explains, and
 then in <a class="reference internal" href="../stubs/qiskit_bosons.transpiler.passes.synthesis.group_wise.html#qiskit_bosons.transpiler.passes.synthesis.group_wise" title="qiskit_bosons.transpiler.passes.synthesis.group_wise"><code class="xref py py-func docutils literal notranslate"><span class="pre">group_wise()</span></code></a>, which keeps the terms of each group together. The helper <code class="docutils literal notranslate"><span class="pre">lowering</span></code>
@@ -1004,7 +1004,7 @@ including the adapters that control the term order.</p></li>
             
             <a href="https://github.com/pradyunsg/furo">Furo</a>
             <div class="last-updated">
-              Last updated on 2026/12/10</div>
+              Last updated on 2026/12/14</div>
           </div>
           <div class="right-details">
             

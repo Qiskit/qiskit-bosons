@@ -394,8 +394,8 @@ show the equivalent configuration to the <a class="reference internal" href="qis
 <span class="gp">&gt;&gt;&gt; </span><span class="c1"># The encoding and the truncation are bound here, at transpile time -- the bosonic</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="c1"># circuit upstream of this pass is independent of both.</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">spec</span> <span class="o">=</span> <span class="n">LevelSpec</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="s2">"unary_projected"</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="k">def</span><span class="w"> </span><span class="nf">mapper_fn</span><span class="p">(</span><span class="n">operator</span><span class="p">,</span> <span class="n">num_qubits</span><span class="p">):</span>
-<span class="gp">... </span>    <span class="k">return</span> <span class="n">occupation_encoding</span><span class="p">(</span><span class="n">operator</span><span class="p">,</span> <span class="n">spec</span><span class="p">,</span> <span class="n">num_qubits</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">def</span><span class="w"> </span><span class="nf">mapper_fn</span><span class="p">(</span><span class="n">operator</span><span class="p">,</span> <span class="n">num_modes</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="k">return</span> <span class="n">occupation_encoding</span><span class="p">(</span><span class="n">operator</span><span class="p">,</span> <span class="n">spec</span><span class="p">,</span> <span class="n">spec</span><span class="o">.</span><span class="n">resolve</span><span class="p">(</span><span class="n">num_modes</span><span class="p">)</span><span class="o">.</span><span class="n">total_width</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">config</span> <span class="o">=</span> <span class="p">{</span>
 <span class="gp">... </span>    <span class="s2">"Evolution"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"MapperFn"</span><span class="p">,</span> <span class="p">(</span><span class="n">mapper_fn</span><span class="p">,)),</span>
 <span class="gp">... </span>    <span class="s2">"InitializeModes"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"Occupation"</span><span class="p">,</span> <span class="p">(</span><span class="n">spec</span><span class="p">,)),</span>
@@ -575,7 +575,7 @@ register it touched.</p>
             
             <a href="https://github.com/pradyunsg/furo">Furo</a>
             <div class="last-updated">
-              Last updated on 2026/12/10</div>
+              Last updated on 2026/12/14</div>
           </div>
           <div class="right-details">
             

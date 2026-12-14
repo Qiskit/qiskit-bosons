@@ -793,7 +793,7 @@ mapper here because every mode has two levels and a qubit holds the whole mode. 
 as the previous section showed, composing the mapped ladders and truncating the product first are
 not the same operator outside the codewords.</p>
 <p>To use such a mapper in a circuit, wrap it in a function with the signature
-<code class="docutils literal notranslate"><span class="pre">(operator,</span> <span class="pre">num_qubits)</span> <span class="pre">-&gt;</span> <span class="pre">SparseObservable</span></code> and hand it to
+<code class="docutils literal notranslate"><span class="pre">(operator,</span> <span class="pre">num_modes)</span> <span class="pre">-&gt;</span> <span class="pre">SparseObservable</span></code> and hand it to
 <a class="reference internal" href="../stubs/qiskit_bosons.transpiler.passes.synthesis.MapperFnEvolutionSynthesis.html#qiskit_bosons.transpiler.passes.synthesis.MapperFnEvolutionSynthesis" title="qiskit_bosons.transpiler.passes.synthesis.MapperFnEvolutionSynthesis"><code class="xref py py-class docutils literal notranslate"><span class="pre">MapperFnEvolutionSynthesis</span></code></a>, which maps the operator of
 every
 <a class="reference internal" href="../stubs/qiskit_bosons.circuit.library.Evolution.html#qiskit_bosons.circuit.library.Evolution" title="qiskit_bosons.circuit.library.Evolution"><code class="xref py py-class docutils literal notranslate"><span class="pre">Evolution</span></code></a> gate with it. The transpiler pipeline is described
@@ -801,7 +801,7 @@ in <a class="reference internal" href="transpilation.html#transpilation-explanat
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">qiskit.quantum_info</span><span class="w"> </span><span class="kn">import</span> <span class="n">SparseObservable</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">qiskit_bosons.transpiler.passes</span><span class="w"> </span><span class="kn">import</span> <span class="n">MapperFnEvolutionSynthesis</span>
 <span class="gp">&gt;&gt;&gt;</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="k">def</span><span class="w"> </span><span class="nf">mapper_fn</span><span class="p">(</span><span class="n">operator</span><span class="p">,</span> <span class="n">num_qubits</span><span class="p">):</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">def</span><span class="w"> </span><span class="nf">mapper_fn</span><span class="p">(</span><span class="n">operator</span><span class="p">,</span> <span class="n">num_modes</span><span class="p">):</span>
 <span class="gp">... </span>    <span class="k">return</span> <span class="n">SparseObservable</span><span class="o">.</span><span class="n">from_sparse_pauli_op</span><span class="p">(</span>
 <span class="gp">... </span>        <span class="n">map_boson_action_generators</span><span class="p">(</span><span class="n">operator</span><span class="p">,</span> <span class="n">map_action</span><span class="p">,</span> <span class="n">identity</span><span class="p">)</span>
 <span class="gp">... </span>    <span class="p">)</span>
@@ -913,7 +913,7 @@ photonic, vibrational, and spin-s Hamiltonians, npj Quantum Information 6, 49 (2
             
             <a href="https://github.com/pradyunsg/furo">Furo</a>
             <div class="last-updated">
-              Last updated on 2026/12/10</div>
+              Last updated on 2026/12/14</div>
           </div>
           <div class="right-details">
             

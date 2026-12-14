@@ -414,6 +414,30 @@ unmerged gates on the highest level of a mode, which is an artifact of the cutof
 To keep the lowered circuit the same with and without the pass, write the operators of
 evolutions on the same modes in one order, for example in normal order.</p></li>
 </ul>
+<ul>
+<li><p>The second argument that <code class="xref py py-class docutils literal notranslate"><span class="pre">MapperFnEvolutionSynthesis</span></code>
+passes to its <code class="xref py py-attr docutils literal notranslate"><span class="pre">mapper_fn</span></code> is
+now the number of modes of the bosonic register. It used to be the number of qubits of the
+register that encodes it. A mapper that computes a width from this number has to be updated, for
+example one that passes it on to <a class="reference internal" href="stubs/qiskit_bosons.mappers.library.occupation_encoding.html#qiskit_bosons.mappers.library.occupation_encoding" title="qiskit_bosons.mappers.library.occupation_encoding"><code class="xref py py-func docutils literal notranslate"><span class="pre">occupation_encoding()</span></code></a> as
+<code class="docutils literal notranslate"><span class="pre">num_qubits</span></code>. Map at the width that the spec needs for that many modes instead:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">mapper_fn</span><span class="p">(</span><span class="n">operator</span><span class="p">,</span> <span class="n">num_modes</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">occupation_encoding</span><span class="p">(</span><span class="n">operator</span><span class="p">,</span> <span class="n">spec</span><span class="p">,</span> <span class="n">spec</span><span class="o">.</span><span class="n">resolve</span><span class="p">(</span><span class="n">num_modes</span><span class="p">)</span><span class="o">.</span><span class="n">total_width</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>The plugin pads the result of the mapper with the identity to the width of the qubit register,
+so the surplus qubits of a wider register stay idle, and raises a <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> if the result
+has more qubits than the register. Where the number of modes differs from the number of qubits,
+which is the case for every occupation encoding with more than one qubit per mode, the plugin
+emits a <code class="docutils literal notranslate"><span class="pre">MapperArgumentChangedWarning</span></code>. Once your mapper is updated, silence it with:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">qiskit_bosons.transpiler.passes</span><span class="w"> </span><span class="kn">import</span> <span class="n">MapperArgumentChangedWarning</span>
+<span class="n">warnings</span><span class="o">.</span><span class="n">filterwarnings</span><span class="p">(</span><span class="s2">"ignore"</span><span class="p">,</span> <span class="n">category</span><span class="o">=</span><span class="n">MapperArgumentChangedWarning</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>This warning class is transitional: it, and the warning itself, may be removed in any future
+release without a further deprecation period.</p>
+</li>
+</ul>
 </section>
 <section id="build-system-changes">
 <span id="release-notes-upcoming-release-main-build-system-changes"></span><h3>Build System Changes<a class="headerlink" href="#build-system-changes" title="Link to this heading">¶</a></h3>
@@ -514,7 +538,7 @@ through first-party Python bindings.</p>
             
             <a href="https://github.com/pradyunsg/furo">Furo</a>
             <div class="last-updated">
-              Last updated on 2026/12/10</div>
+              Last updated on 2026/12/14</div>
           </div>
           <div class="right-details">
             

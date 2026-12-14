@@ -78,14 +78,21 @@ Initializing this transpiler pass plugin can be done with the arguments listed b
 
 The boson-to-qubit operator mapping function.
 
-The two input arguments should be the following:
+The two input arguments are the following:
 
-1. the operator to be mapped.
-2. the number of qubits that the resulting operator should be defined on.
+1. the operator to be mapped, in the mode indices of its whole register.
+2. the number of modes of that register.
 
-#### NOTE
-It is the user’s responsibility to ensure that this function is in-sync with the global
-transpilation [`B2QLayout`](qiskit_bosons.transpiler.B2QLayout.html.md#qiskit_bosons.transpiler.B2QLayout) setting.
+It returns the operator on the number of qubits that the encoding needs for that many modes,
+for example `spec.resolve(num_modes).total_width` for a [`LevelSpec`](qiskit_bosons.mappers.LevelSpec.html.md#qiskit_bosons.mappers.LevelSpec). If the qubit
+register of the global transpilation [`B2QLayout`](qiskit_bosons.transpiler.B2QLayout.html.md#qiskit_bosons.transpiler.B2QLayout) setting is
+wider, the operator is padded with the identity, so the surplus qubits stay idle.
+
+#### Versionchanged
+Changed in version 0.2: The second argument is the number of modes of the register. Before, it was the number of
+qubits of the register, which an encoding whose width is not a function of the number of
+modes alone cannot convert back to the number of modes. Where the two numbers differ,
+the plugin emits a `MapperArgumentChangedWarning`.
 
 #### product_formula *: EvolutionSynthesis | [None](https://docs.python.org/3/builtins/constants.html#None)*
 

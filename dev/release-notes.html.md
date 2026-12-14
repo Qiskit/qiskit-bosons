@@ -49,6 +49,30 @@
   To keep the lowered circuit the same with and without the pass, write the operators of
   evolutions on the same modes in one order, for example in normal order.
 
+- The second argument that `MapperFnEvolutionSynthesis`
+  passes to its `mapper_fn` is
+  now the number of modes of the bosonic register. It used to be the number of qubits of the
+  register that encodes it. A mapper that computes a width from this number has to be updated, for
+  example one that passes it on to [`occupation_encoding()`](stubs/qiskit_bosons.mappers.library.occupation_encoding.html.md#qiskit_bosons.mappers.library.occupation_encoding) as
+  `num_qubits`. Map at the width that the spec needs for that many modes instead:
+  ```default
+  def mapper_fn(operator, num_modes):
+      return occupation_encoding(operator, spec, spec.resolve(num_modes).total_width)
+  ```
+
+  The plugin pads the result of the mapper with the identity to the width of the qubit register,
+  so the surplus qubits of a wider register stay idle, and raises a `ValueError` if the result
+  has more qubits than the register. Where the number of modes differs from the number of qubits,
+  which is the case for every occupation encoding with more than one qubit per mode, the plugin
+  emits a `MapperArgumentChangedWarning`. Once your mapper is updated, silence it with:
+  ```default
+  from qiskit_bosons.transpiler.passes import MapperArgumentChangedWarning
+  warnings.filterwarnings("ignore", category=MapperArgumentChangedWarning)
+  ```
+
+  This warning class is transitional: it, and the warning itself, may be removed in any future
+  release without a further deprecation period.
+
 <a id="release-notes-upcoming-release-main-build-system-changes"></a>
 
 ### Build System Changes

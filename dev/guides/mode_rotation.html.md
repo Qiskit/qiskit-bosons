@@ -272,7 +272,9 @@ factors to reduce it:
 >>> def with_product_formula(product_formula):
 ...     synthesis = B2QSynthesis()
 ...     synthesis.methods["Evolution"] = MapperFnEvolutionSynthesis(
-...         lambda operator, num_qubits: occupation_encoding(operator, spec, num_qubits),
+...         lambda operator, num_modes: occupation_encoding(
+...             operator, spec, spec.resolve(num_modes).total_width
+...         ),
 ...         product_formula,
 ...     )
 ...     synthesis.methods["InitializeModes"] = OccupationInitializeModesSynthesis(spec)
@@ -330,7 +332,9 @@ A decomposition in bosonic space is one way to lower a rotation. (The library do
 boson-to-qubit stage does not depend on it.) [`B2QSynthesis`](../stubs/qiskit_bosons.transpiler.passes.B2QSynthesis.html.md#qiskit_bosons.transpiler.passes.B2QSynthesis) looks a plugin up by the
 name of the gate, and a [`ModeRotation`](../stubs/qiskit_bosons.circuit.library.ModeRotation.html.md#qiskit_bosons.circuit.library.ModeRotation) that was left whole reaches it like any other gate. A
 plugin for it maps the generator of [`ModeRotation.to_operator()`](../stubs/qiskit_bosons.circuit.library.ModeRotation.html.md#qiskit_bosons.circuit.library.ModeRotation.to_operator) in one go and emits a single
-[`PauliEvolutionGate`](https://quantum.cloud.ibm.com/docs/api/qiskit/qiskit.circuit.library.PauliEvolutionGate) at unit time. That is all of it:
+[`PauliEvolutionGate`](https://quantum.cloud.ibm.com/docs/api/qiskit/qiskit.circuit.library.PauliEvolutionGate) at unit time. Like
+[`MapperFnEvolutionSynthesis`](../stubs/qiskit_bosons.transpiler.passes.synthesis.MapperFnEvolutionSynthesis.html.md#qiskit_bosons.transpiler.passes.synthesis.MapperFnEvolutionSynthesis), it calls the mapper with the number of modes of the register
+and pads the result with the identity to the width of the register of qubits. That is all of it:
 
 ```pycon
 >>> from qiskit.circuit.library import PauliEvolutionGate
@@ -345,15 +349,16 @@ plugin for it maps the generator of [`ModeRotation.to_operator()`](../stubs/qisk
 ...     def run(self, in_node, out_dag, *, b2q_layout):
 ...         modes, qreg = map_node_single_register(in_node, b2q_layout)
 ...         generator = in_node.op.to_operator().relabel_modes(list(modes))
-...         observable = self.mapper_fn(generator, len(qreg))
+...         num_modes = next(len(breg) for breg in b2q_layout if in_node.qargs[0] in breg)
+...         observable = self.mapper_fn(generator, num_modes).apply_layout(None, len(qreg))
 ...         out_dag.apply_operation_back(PauliEvolutionGate(observable, time=1.0), tuple(qreg))
 ```
 
 Register it for the name of the gate in a pass manager that does not decompose it:
 
 ```pycon
->>> def mapper_fn(operator, num_qubits):
-...     return occupation_encoding(operator, spec, num_qubits)
+>>> def mapper_fn(operator, num_modes):
+...     return occupation_encoding(operator, spec, spec.resolve(num_modes).total_width)
 >>>
 >>> synthesis = B2QSynthesis()
 >>> synthesis.methods["Evolution"] = MapperFnEvolutionSynthesis(mapper_fn)

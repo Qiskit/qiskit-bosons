@@ -221,8 +221,8 @@ below:
    >>>
    >>> spec = LevelSpec(2, "gray")
    >>>
-   >>> def mapper_fn(operator, num_qubits):
-   ...     return occupation_encoding(operator, spec, num_qubits)
+   >>> def mapper_fn(operator, num_modes):
+   ...     return occupation_encoding(operator, spec, spec.resolve(num_modes).total_width)
    >>>
    >>> synthesis = B2QSynthesis()
    >>> synthesis.methods["Evolution"] = MapperFnEvolutionSynthesis(mapper_fn)
@@ -239,10 +239,10 @@ below:
    >>> by_hand.run(circuit) == preset.run(circuit)
    True
 
-The mapper function receives an operator and the width of the register that the layout derived, and
-returns a :class:`~qiskit.quantum_info.SparseObservable`. Because it is given the width, passing
-``num_qubits`` on to :func:`.occupation_encoding` makes the mapper check that the spec fits the
-register, so a mismatch between the layout and the encoding fails with a clear message.
+The mapper function receives an operator, in the mode indices of its whole register, and the number
+of modes of that register. It returns a :class:`~qiskit.quantum_info.SparseObservable` on as many
+qubits as the encoding needs for that many modes, and the plugin pads it with the identity to the
+width of the register that the layout derived.
 
 Advanced workflows
 ------------------
@@ -445,7 +445,9 @@ DAG and not a finished circuit:
 
    >>> synthesis = B2QSynthesis()
    >>> synthesis.methods["Evolution"] = MapperFnEvolutionSynthesis(
-   ...     lambda operator, num_qubits: occupation_encoding(operator, spec, num_qubits)
+   ...     lambda operator, num_modes: occupation_encoding(
+   ...         operator, spec, spec.resolve(num_modes).total_width
+   ...     )
    ... )
    >>> synthesis.methods["InitializeModes"] = OccupationInitializeModesSynthesis(spec)
    >>> staged = MultiStagePassManager(

@@ -479,7 +479,7 @@ as the previous section showed, composing the mapped ladders and truncating the 
 not the same operator outside the codewords.
 
 To use such a mapper in a circuit, wrap it in a function with the signature
-`(operator, num_qubits) -> SparseObservable` and hand it to
+`(operator, num_modes) -> SparseObservable` and hand it to
 [`MapperFnEvolutionSynthesis`](../stubs/qiskit_bosons.transpiler.passes.synthesis.MapperFnEvolutionSynthesis.html.md#qiskit_bosons.transpiler.passes.synthesis.MapperFnEvolutionSynthesis), which maps the operator of
 every
 [`Evolution`](../stubs/qiskit_bosons.circuit.library.Evolution.html.md#qiskit_bosons.circuit.library.Evolution) gate with it. The transpiler pipeline is described
@@ -489,7 +489,7 @@ in [Transpile bosonic circuits](transpilation.html.md#transpilation-explanation)
 >>> from qiskit.quantum_info import SparseObservable
 >>> from qiskit_bosons.transpiler.passes import MapperFnEvolutionSynthesis
 >>>
->>> def mapper_fn(operator, num_qubits):
+>>> def mapper_fn(operator, num_modes):
 ...     return SparseObservable.from_sparse_pauli_op(
 ...         map_boson_action_generators(operator, map_action, identity)
 ...     )
