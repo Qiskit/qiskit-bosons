@@ -37,6 +37,7 @@ building a Hamiltonian.
 - :ref:`operators_explanation`
 - :ref:`grouping_explanation`
 - :ref:`mappers_explanation`
+- :ref:`multiset_encoding_explanation`
 
 
 Bosonic circuits

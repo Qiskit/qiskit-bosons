@@ -48,7 +48,8 @@ def generate_preset_multiset_pass_manager(spec: MultisetSpec, **kwargs) -> Multi
     - Under either variant the encoding trades gates for qubits. A mapped term acts on whole slots,
       so its evolution is a multi-controlled rotation, which costs more ``CX`` gates than a term of
       an occupation encoding, an overhead that grows with the number of modes, as does the saving
-      in qubits. Choose this pipeline when the number of qubits is the binding constraint.
+      in qubits. Choose this pipeline when the number of qubits is the binding constraint. The
+      guide :ref:`multiset_encoding_explanation` compares the costs.
     - Under :attr:`.MultisetVariant.SORTED`, the mapped operators grow with the number of states of
       the truncation (see :func:`.multiset_encoding`), so the pipeline is an exact reference for
       small registers rather than a scalable route to a circuit.
