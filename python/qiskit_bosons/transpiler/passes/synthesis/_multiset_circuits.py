@@ -32,8 +32,10 @@ two ladders of ``CX`` gates. All terms commute, so the expansion is exact.
 
 from __future__ import annotations
 
+import contextlib
 import itertools
-from collections.abc import Callable, Iterable, Sequence
+from collections.abc import Callable, Iterable, Iterator, Sequence
+from dataclasses import dataclass
 
 import numpy as np
 from qiskit.circuit import QuantumCircuit
@@ -46,6 +48,20 @@ Control = tuple[int, int]
 
 #: Walsh coefficients below this magnitude are dropped.
 WALSH_TOLERANCE = 1e-12
+
+
+def slot_registers(num_slots: int, width: int) -> list[list[int]]:
+    """The registers of ``num_slots`` slots of ``width`` qubits each, slot ``k`` on ``k * width`` on."""
+    return [list(range(k * width, (k + 1) * width)) for k in range(num_slots)]
+
+
+def need_ancillas(ancillas: Sequence[int], needed: int, what: str) -> None:
+    """Raises a :class:`ValueError` if there are fewer than ``needed`` ``ancillas`` for ``what``."""
+    if len(ancillas) < needed:
+        raise ValueError(
+            f"{what} needs {needed} ancillas, but the register has {len(ancillas)}. Reserve them "
+            "with the num_ancillas argument of MultisetB2QLayout or of the preset."
+        )
 
 
 def bits(value: int, width: int) -> list[int]:
@@ -215,6 +231,53 @@ def insert_label(
         for first, second in zip(slots[k - 1], slots[k], strict=True):
             controlled_swap(qc, first, second, [*controls, (flag, 1)])
         flip_if_greater(qc, slots[k], label, flag, controls)
+
+
+@dataclass(frozen=True)
+class TwoLevelFrame:
+    """Two labels of a slot, mapped onto values that differ in one qubit only (the *pivot*)."""
+
+    pivot: int
+    """The qubit in which the two labels differ."""
+    rest: list[int]
+    """The other qubits of the slot."""
+    rest_value: int
+    """The value that ``rest`` holds on both labels."""
+    sign: int
+    """``+1`` if the source label has the pivot at zero, ``-1`` if it has it at one."""
+
+
+@contextlib.contextmanager
+def two_level_frame(
+    qc: QuantumCircuit, slot: Register, source: int, target: int
+) -> Iterator[TwoLevelFrame]:
+    """Maps the labels ``source`` and ``target`` of ``slot`` onto values that differ in one qubit.
+
+    The pivot is the lowest bit in which the labels differ. ``CX`` gates from it onto the other
+    bits in which they differ leave both labels with the same value on the rest of the slot, and
+    are undone when the block ends. Within the block, a rotation of the pivot that is controlled on
+    the rest holding :attr:`~TwoLevelFrame.rest_value` is a two-level rotation between the labels.
+    """
+    difference = source ^ target
+    if not difference:
+        raise ValueError("the two labels must differ")
+    width = len(slot)
+    pivot = (difference & -difference).bit_length() - 1
+    others = [b for b in range(width) if (difference >> b) & 1 and b != pivot]
+    source_bit = (source >> pivot) & 1
+    pattern = source ^ (sum(1 << b for b in others) if source_bit else 0)
+    rest = [b for b in range(width) if b != pivot]
+    rest_value = sum(((pattern >> b) & 1) << position for position, b in enumerate(rest))
+    for b in others:
+        qc.cx(slot[pivot], slot[b])
+    yield TwoLevelFrame(
+        pivot=slot[pivot],
+        rest=[slot[b] for b in rest],
+        rest_value=rest_value,
+        sign=1 if source_bit == 0 else -1,
+    )
+    for b in reversed(others):
+        qc.cx(slot[pivot], slot[b])
 
 
 def remove_label(
