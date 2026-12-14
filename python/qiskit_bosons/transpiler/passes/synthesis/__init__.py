@@ -68,6 +68,8 @@ upon. These are the entry points of the ``qiskit_bosons.transpiler.synthesis`` g
    +===========================+====================+=============================================+
    | :class:`.Evolution`       | ``MapperFn``       | :class:`MapperFnEvolutionSynthesis`         |
    +---------------------------+--------------------+---------------------------------------------+
+   | :class:`.Evolution`       | ``Multiset``       | :class:`MultisetEvolutionSynthesis`         |
+   +---------------------------+--------------------+---------------------------------------------+
    | :class:`.InitializeModes` | ``Occupation``     | :class:`OccupationInitializeModesSynthesis` |
    +---------------------------+--------------------+---------------------------------------------+
    | :class:`.InitializeModes` | ``Multiset``       | :class:`MultisetInitializeModesSynthesis`   |
@@ -78,6 +80,7 @@ upon. These are the entry points of the ``qiskit_bosons.transpiler.synthesis`` g
    :class: sd-d-none
 
    MapperFnEvolutionSynthesis
+   MultisetEvolutionSynthesis
    MultisetInitializeModesSynthesis
    OccupationInitializeModesSynthesis
 
@@ -106,6 +109,7 @@ from .evolution import (
     group_wise,
     simplify,
 )
+from .evolution_multiset import MultisetEvolutionSynthesis
 from .initialize_modes import MultisetInitializeModesSynthesis, OccupationInitializeModesSynthesis
 from .plugin import B2QSynthesisPlugin, B2QSynthesisPluginManager
 
@@ -117,6 +121,7 @@ __all__ = [
     "MapperArgumentChangedWarning",
     "MapperFnEvolutionSynthesis",
     "MapperFunction",
+    "MultisetEvolutionSynthesis",
     "MultisetInitializeModesSynthesis",
     "OccupationInitializeModesSynthesis",
     "expand_projectors",

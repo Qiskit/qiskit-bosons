@@ -223,17 +223,10 @@ class MultisetInitializeModesSynthesis:
                 needs, if the recursion needs more ancillas than the register has, or if the
                 ``StatePreparation`` needs more than :attr:`max_qubits` qubits.
         """
-        breg_indices, qreg = map_node_single_register(in_node, b2q_layout)
-        num_modes = next(len(breg) for breg in b2q_layout if in_node.qargs[0] in breg)
-        spec = self.spec.resolve(num_modes)
+        spec, breg_indices, qreg = mc.resolve_register(self.spec, in_node, b2q_layout)
         width = spec.total_width
-        if len(qreg) < width:
-            raise ValueError(
-                f"the qubit register has {len(qreg)} qubits, but the MultisetSpec needs {width}. "
-                "The layout must be derived from the same spec."
-            )
 
-        occupations = [0] * num_modes
+        occupations = [0] * cast(int, spec.num_modes)
         for local_mode, count in enumerate(in_node.op.occupation):
             occupations[breg_indices[local_mode]] = count
         total = sum(occupations)

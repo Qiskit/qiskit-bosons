@@ -132,6 +132,7 @@ dev = [
 
 [project.entry-points."qiskit_bosons.transpiler.synthesis"]
 "Evolution.MapperFn" = "qiskit_bosons.transpiler.passes.synthesis:MapperFnEvolutionSynthesis"
+"Evolution.Multiset" = "qiskit_bosons.transpiler.passes.synthesis:MultisetEvolutionSynthesis"
 "InitializeModes.Occupation" = "qiskit_bosons.transpiler.passes.synthesis:OccupationInitializeModesSynthesis"
 "InitializeModes.Multiset" = "qiskit_bosons.transpiler.passes.synthesis:MultisetInitializeModesSynthesis"
 
