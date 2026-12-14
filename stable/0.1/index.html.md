@@ -42,16 +42,6 @@ qubit space to be interpretable. Furthermore, the bosonic circuit representation
 cannot make any assumptions about the truncation and boson-to-qubit encoding
 applied later on. Both enter only at transpile time.
 
-## Deprecation policy
-
-We follow [semantic versioning](https://semver.org/) and are guided by the principles in
-[Qiskit’s deprecation policy](https://github.com/Qiskit/qiskit/blob/main/DEPRECATION.md).
-We may occasionally make breaking changes in order to improve the user experience.
-When possible, we will keep old interfaces and mark them as deprecated, as long as they can co-exist with the
-new ones.
-Each substantial improvement, breaking change, or deprecation will be documented in the
-[release notes](release-notes.html.md).
-
 ## Contributing
 
 The source code is available [on GitHub](https://github.com/Qiskit/qiskit-bosons).
@@ -60,7 +50,7 @@ The developer guide is located at [CONTRIBUTING.md](https://github.com/Qiskit/qi
 in the root of this project’s repository.
 By participating, you are expected to uphold Qiskit’s [code of conduct](https://github.com/Qiskit/qiskit/blob/main/CODE_OF_CONDUCT.md).
 
-We use [GitHub issues](https://github.com/Qiskit/qiskit-bosons/issues/new/choose)
+This package uses [GitHub issues](https://github.com/Qiskit/qiskit-bosons/issues/new/choose)
 for tracking requests and bugs.
 
 ## Citing this package
@@ -79,3 +69,11 @@ for citing the package as a whole.
 ## License
 
 [Apache License 2.0](https://github.com/Qiskit/qiskit-bosons/blob/main/LICENSE.txt)
+
+## Deprecation policy
+
+This package follows [semantic versioning](https://semver.org/). Breaking changes
+are made only occasionally, to improve the user experience. When possible, old
+interfaces are kept and marked as deprecated for as long as they can co-exist
+with the new ones. Each substantial improvement, breaking change, or deprecation
+is documented in the [Release Notes](release-notes.html.md#release-notes).
