@@ -1,0 +1,16 @@
+---
+features:
+  - |
+    Added native synthesis for the multiset encoding: :class:`.MultisetEvolutionSynthesis`,
+    registered as ``Evolution.Multiset``, builds an evolution from reversible circuits on the slots
+    instead of mapping its operator to Pauli terms. It supports groups that are diagonal in the Fock
+    basis and groups of one word and its adjoint, such as a hopping term. To use it, pass
+    ``evolution_method="Multiset"`` to
+    :func:`~qiskit_bosons.transpiler.presets.generate_preset_multiset_pass_manager`, whose new
+    ``evolution_method`` argument names the plugin that synthesizes every evolution.
+
+    The native circuits need helper qubits, which the new ``num_ancillas`` argument of the preset
+    and of :class:`.MultisetB2QLayout` reserves. With them, symmetrized Fock states are also
+    prepared by a recursion whose cost grows polynomially, instead of exponentially, with the size
+    of the register. The guide :ref:`multiset_encoding_explanation` shows when the native route pays
+    off.
