@@ -1,3 +1,6 @@
+```rst
+```
+
 # Qiskit Bosons
 
 `qiskit-bosons` extends the Qiskit SDK with tools for working on bosonic

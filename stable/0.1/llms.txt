@@ -2,7 +2,6 @@
 
 > Qiskit Bosons extends Qiskit with tools for working with bosonic systems: a bosonic operator data structure, a framework and library for encoding bosonic operators as qubit operators, and a framework and library for synthesizing bosonic quantum circuits, integrated into Qiskit's transpiler pipeline. The core is written in Rust and exposed through a first-party Python API.
 
-
 2026, Qiskit Bosons team
 
 ## Pages
@@ -25,8 +24,8 @@
 - [OperatorTrait](stubs/qiskit_bosons.operators.OperatorTrait.html.md): A protocol indicating all methods implemented by operator classes.
 - [BosonAction](stubs/qiskit_bosons.operators.boson_action.BosonAction.html.md): A bosonic creation or annihilation action.
 - [BosonOperator](stubs/qiskit_bosons.operators.BosonOperator.html.md): A bosonic operator.
-- [cre](stubs/qiskit_bosons.operators.cre.html.md): Constructs a creation action on the bosonic mode at &#96;mode&#96;.
-- [ann](stubs/qiskit_bosons.operators.ann.html.md): Constructs an annihilation action on the bosonic mode at &#96;mode&#96;.
+- [cre](stubs/qiskit_bosons.operators.cre.html.md): Constructs a creation action on the bosonic mode at mode.
+- [ann](stubs/qiskit_bosons.operators.ann.html.md): Constructs an annihilation action on the bosonic mode at mode.
 - [Operator Library](pydoc/qiskit_bosons.operators.library.html.md): Library of helpers for building bosonic operators, such as the commutator, anti-commutator, and double commutator, and the position and momentum quadratures.
 - [commutator](stubs/qiskit_bosons.operators.library.commutator.html.md): Computes the commutator of two operators.
 - [anti_commutator](stubs/qiskit_bosons.operators.library.anti_commutator.html.md): Computes the anti-commutator of two operators.
@@ -44,55 +43,55 @@
 - [Representation Mappers](pydoc/qiskit_bosons.mappers.html.md): Framework for implementing custom boson-to-qubit mappers, plus the LevelEncoding and LevelSpec classes that describe the truncation of each mode and how its levels are laid out on qubits.
 - [LevelEncoding](stubs/qiskit_bosons.mappers.LevelEncoding.html.md): The layout of the levels of a single system on qubits.
 - [LevelSpec](stubs/qiskit_bosons.mappers.LevelSpec.html.md): The truncation of a register of bosonic modes and the encoding that lays it out on qubits.
-- [map_boson_action_generators](stubs/qiskit_bosons.mappers.map_boson_action_generators.html.md): Map a &#96;BosonOperator&#96; to another operator type.
+- [map_boson_action_generators](stubs/qiskit_bosons.mappers.map_boson_action_generators.html.md): Map a BosonOperator to another operator type.
 - [Mapper Library](pydoc/qiskit_bosons.mappers.library.html.md): Library of boson-to-qubit mappers, namely the occupation encoding, which truncates each mode of a BosonOperator and lays its levels out on qubits.
-- [occupation_encoding](stubs/qiskit_bosons.mappers.library.occupation_encoding.html.md): Map a &#96;BosonOperator&#96; to a &#96;SparseObservable&#96;.
+- [occupation_encoding](stubs/qiskit_bosons.mappers.library.occupation_encoding.html.md): Map a BosonOperator to a SparseObservable.
 - [Circuit Representation](pydoc/qiskit_bosons.circuit.html.md): The BosonicCircuit and BosonicGate classes for expressing circuits on bosonic modes instead of qubits, plus type aliases that document this re-interpretation of Qiskit's circuit types.
-- [BosonicDAGCircuit](stubs/qiskit_bosons.circuit.BosonicDAGCircuit.html.md): A type alias of &#96;DAGCircuit&#96;.
-- [BosonicMode](stubs/qiskit_bosons.circuit.BosonicMode.html.md): A type alias of &#96;Qubit&#96;.
-- [BosonicRegister](stubs/qiskit_bosons.circuit.BosonicRegister.html.md): A type alias of &#96;QubitRegister&#96;.
-- [BosonicSpecifier](stubs/qiskit_bosons.circuit.BosonicSpecifier.html.md): A type alias equivalent to Qiskit’s &#96;QubitSpecifier&#96; but for bosonic modes.
-- [BosonicCircuit](stubs/qiskit_bosons.circuit.BosonicCircuit.html.md): A wrapper around &#96;QuantumCircuit&#96; for expressing bosonic circuits.
+- [BosonicDAGCircuit](stubs/qiskit_bosons.circuit.BosonicDAGCircuit.html.md): A type alias of DAGCircuit.
+- [BosonicMode](stubs/qiskit_bosons.circuit.BosonicMode.html.md): A type alias of Qubit.
+- [BosonicRegister](stubs/qiskit_bosons.circuit.BosonicRegister.html.md): A type alias of QubitRegister.
+- [BosonicSpecifier](stubs/qiskit_bosons.circuit.BosonicSpecifier.html.md): A type alias equivalent to Qiskit’s QubitSpecifier but for bosonic modes.
+- [BosonicCircuit](stubs/qiskit_bosons.circuit.BosonicCircuit.html.md): A wrapper around QuantumCircuit for expressing bosonic circuits.
 - [BosonicGate](stubs/qiskit_bosons.circuit.BosonicGate.html.md): The base class for all bosonic gates.
 - [Circuit Library](pydoc/qiskit_bosons.circuit.library.html.md): Library of bosonic gates, such as time evolution, mode initialization, and passive mode rotations.
 - [InitializeModes](stubs/qiskit_bosons.circuit.library.InitializeModes.html.md): Prepares a bosonic Fock state.
 - [ModeRotation](stubs/qiskit_bosons.circuit.library.ModeRotation.html.md): Implements a passive linear-optical mode transformation.
 - [Evolution](stubs/qiskit_bosons.circuit.library.Evolution.html.md): Implements the time evolution of a bosonic operator.
 - [Circuit Library Synthesis (&#96;B2B&#96;)](pydoc/qiskit_bosons.circuit.library.synthesis.html.md): Boson-to-boson synthesis methods that break a gate down into smaller bosonic gates, such as Trotter and qDRIFT formulas for an Evolution gate and the Clements decomposition of a ModeRotation gate, plus the B2BSynthesisPlugin interface for custom methods, which the B2BSynthesis transpiler pass applies.
-- [B2BSynthesisPlugin](stubs/qiskit_bosons.circuit.library.synthesis.B2BSynthesisPlugin.html.md): The protocol for plugins to the &#96;B2BSynthesis&#96; transpiler pass.
+- [B2BSynthesisPlugin](stubs/qiskit_bosons.circuit.library.synthesis.B2BSynthesisPlugin.html.md): The protocol for plugins to the B2BSynthesis transpiler pass.
 - [B2BSynthesisPluginManager](stubs/qiskit_bosons.circuit.library.synthesis.B2BSynthesisPluginManager.html.md): A simple manager of the installed boson-to-boson synthesis plugins.
 - [BosonicLieTrotter](stubs/qiskit_bosons.circuit.library.synthesis.BosonicLieTrotter.html.md): The first-order Lie-Trotter product formula, applied in bosonic space.
 - [BosonicSuzukiTrotter](stubs/qiskit_bosons.circuit.library.synthesis.BosonicSuzukiTrotter.html.md): The higher-order Suzuki-Trotter product formula, applied in bosonic space.
-- [BosonicQDrift](stubs/qiskit_bosons.circuit.library.synthesis.BosonicQDrift.html.md): A synthesis method that Trotterizes an &#96;Evolution&#96; via the qDRIFT protocol.
+- [BosonicQDrift](stubs/qiskit_bosons.circuit.library.synthesis.BosonicQDrift.html.md): A synthesis method that Trotterizes an Evolution via the qDRIFT protocol.
 - [BosonicClementsDecomposition](stubs/qiskit_bosons.circuit.library.synthesis.BosonicClementsDecomposition.html.md): The decomposition of a mode rotation into a mesh of two-mode rotations and phases.
-- [QDriftSampler](stubs/qiskit_bosons.circuit.library.synthesis.QDriftSampler.html.md): The draws of the qDRIFT protocol for one &#96;Evolution&#96; gate.
+- [QDriftSampler](stubs/qiskit_bosons.circuit.library.synthesis.QDriftSampler.html.md): The draws of the qDRIFT protocol for one Evolution gate.
 - [Transpiler](pydoc/qiskit_bosons.transpiler.html.md): How Qiskit Bosons transpiles a BosonicCircuit to a QuantumCircuit: the transpilation stages, the pass manager, and the layout of bosonic modes onto qubits.
 - [B2QLayout](stubs/qiskit_bosons.transpiler.B2QLayout.html.md): A mapping of bosonic mode registers to quantum registers.
-- [BosonicPassManager](stubs/qiskit_bosons.transpiler.BosonicPassManager.html.md): A transpiler pass manager converting one &#96;BosonicCircuit&#96; to another.
-- [BosonicCircuitToDAG](stubs/qiskit_bosons.transpiler.BosonicCircuitToDAG.html.md): Converts a &#96;BosonicCircuit&#96; to a &#96;BosonicDAGCircuit&#96;.
-- [BosonicDAGToCircuit](stubs/qiskit_bosons.transpiler.BosonicDAGToCircuit.html.md): Converts a &#96;BosonicDAGCircuit&#96; to a &#96;BosonicCircuit&#96;.
-- [QuantumDAGToCircuit](stubs/qiskit_bosons.transpiler.QuantumDAGToCircuit.html.md): Converts a &#96;DAGCircuit&#96; to a &#96;QuantumCircuit&#96;.
+- [BosonicPassManager](stubs/qiskit_bosons.transpiler.BosonicPassManager.html.md): A transpiler pass manager converting one BosonicCircuit to another.
+- [BosonicCircuitToDAG](stubs/qiskit_bosons.transpiler.BosonicCircuitToDAG.html.md): Converts a BosonicCircuit to a BosonicDAGCircuit.
+- [BosonicDAGToCircuit](stubs/qiskit_bosons.transpiler.BosonicDAGToCircuit.html.md): Converts a BosonicDAGCircuit to a BosonicCircuit.
+- [QuantumDAGToCircuit](stubs/qiskit_bosons.transpiler.QuantumDAGToCircuit.html.md): Converts a DAGCircuit to a QuantumCircuit.
 - [Transpiler Passes](pydoc/qiskit_bosons.transpiler.passes.html.md): Transpiler passes for each stage of the bosonic pipeline: optimization of bosonic circuits, layout of bosonic modes onto qubits, and boson-to-qubit synthesis.
 - [B2BSynthesis](stubs/qiskit_bosons.transpiler.passes.B2BSynthesis.html.md): A transpilation pass breaking gates down into smaller ones in bosonic space.
-- [B2BSynthesisConfig](stubs/qiskit_bosons.transpiler.passes.optimization.b2b_synthesis.B2BSynthesisConfig.html.md): The dictionary type used to configure the &#96;B2BSynthesis.methods&#96;.
-- [MergeEvolutions](stubs/qiskit_bosons.transpiler.passes.MergeEvolutions.html.md): A transpilation pass merging consecutive &#96;Evolution&#96; gates of the same operator.
+- [B2BSynthesisConfig](stubs/qiskit_bosons.transpiler.passes.optimization.b2b_synthesis.B2BSynthesisConfig.html.md): The dictionary type used to configure the B2BSynthesis.methods.
+- [MergeEvolutions](stubs/qiskit_bosons.transpiler.passes.MergeEvolutions.html.md): A transpilation pass merging consecutive Evolution gates of the same operator.
 - [RelabelModes](stubs/qiskit_bosons.transpiler.passes.RelabelModes.html.md): A transpilation pass to relabel the bosonic modes.
-- [CustomB2QLayout](stubs/qiskit_bosons.transpiler.passes.CustomB2QLayout.html.md): Sets the user-provided &#96;B2QLayout&#96; in the transpiler.
-- [OccupationB2QLayout](stubs/qiskit_bosons.transpiler.passes.OccupationB2QLayout.html.md): Maps bosonic modes to the qubits a &#96;LevelSpec&#96; assigns them.
+- [CustomB2QLayout](stubs/qiskit_bosons.transpiler.passes.CustomB2QLayout.html.md): Sets the user-provided B2QLayout in the transpiler.
+- [OccupationB2QLayout](stubs/qiskit_bosons.transpiler.passes.OccupationB2QLayout.html.md): Maps bosonic modes to the qubits a LevelSpec assigns them.
 - [B2QSynthesis](stubs/qiskit_bosons.transpiler.passes.B2QSynthesis.html.md): A transpilation pass to map boson-based circuit instructions to qubit-based ones.
-- [B2QSynthesisConfig](stubs/qiskit_bosons.transpiler.passes.synthesis.b2q_synthesis.B2QSynthesisConfig.html.md): The dictionary type used to configure the &#96;B2QSynthesis.methods&#96;.
+- [B2QSynthesisConfig](stubs/qiskit_bosons.transpiler.passes.synthesis.b2q_synthesis.B2QSynthesisConfig.html.md): The dictionary type used to configure the B2QSynthesis.methods.
 - [Transpiler Pass Synthesis (&#96;B2Q&#96;)](pydoc/qiskit_bosons.transpiler.passes.synthesis.html.md): Boson-to-qubit synthesis plugins that the B2QSynthesis transpiler pass applies, such as the mapper-based Evolution synthesis, plus the B2QSynthesisPlugin interface for custom plugins.
-- [B2QSynthesisPlugin](stubs/qiskit_bosons.transpiler.passes.synthesis.B2QSynthesisPlugin.html.md): The protocol for plugins to the &#96;B2QSynthesis&#96; transpiler pass.
+- [B2QSynthesisPlugin](stubs/qiskit_bosons.transpiler.passes.synthesis.B2QSynthesisPlugin.html.md): The protocol for plugins to the B2QSynthesis transpiler pass.
 - [B2QSynthesisPluginManager](stubs/qiskit_bosons.transpiler.passes.synthesis.B2QSynthesisPluginManager.html.md): A simple manager of the installed boson-to-qubit synthesis plugins.
-- [MapperFnEvolutionSynthesis](stubs/qiskit_bosons.transpiler.passes.synthesis.MapperFnEvolutionSynthesis.html.md): A &#96;B2QSynthesisPlugin&#96; for transpiling &#96;Evolution&#96; under a custom mapping.
-- [OccupationInitializeModesSynthesis](stubs/qiskit_bosons.transpiler.passes.synthesis.OccupationInitializeModesSynthesis.html.md): A &#96;B2QSynthesisPlugin&#96; for transpiling &#96;InitializeModes&#96;.
+- [MapperFnEvolutionSynthesis](stubs/qiskit_bosons.transpiler.passes.synthesis.MapperFnEvolutionSynthesis.html.md): A B2QSynthesisPlugin for transpiling Evolution under a custom mapping.
+- [OccupationInitializeModesSynthesis](stubs/qiskit_bosons.transpiler.passes.synthesis.OccupationInitializeModesSynthesis.html.md): A B2QSynthesisPlugin for transpiling InitializeModes.
 - [expand_projectors](stubs/qiskit_bosons.transpiler.passes.synthesis.expand_projectors.html.md): Wraps a mapper function so that it expands the projectors of its result into Paulis.
 - [group_wise](stubs/qiskit_bosons.transpiler.passes.synthesis.group_wise.html.md): Wraps a mapper function so that it maps an operator one group at a time.
 - [simplify](stubs/qiskit_bosons.transpiler.passes.synthesis.simplify.html.md): Wraps a mapper function so that it simplifies the operator it returns.
 - [Transpiler Pass Utilities](pydoc/qiskit_bosons.transpiler.passes.utils.html.md): Convenience functions for implementing custom transpiler passes.
 - [map_node_single_register](stubs/qiskit_bosons.transpiler.passes.utils.map_node_single_register.html.md): Map the single bosonic mode register acted upon by the circuit operation.
 - [Transpiler Presets](pydoc/qiskit_bosons.transpiler.presets.html.md): Preset pass managers that transpile a BosonicCircuit to a QuantumCircuit with the occupation encoding.
-- [generate_preset_occupation_pass_manager](stubs/qiskit_bosons.transpiler.presets.generate_preset_occupation_pass_manager.html.md): Generates a preset transpiler pipeline for the occupation basis, from a &#96;LevelSpec&#96;.
+- [generate_preset_occupation_pass_manager](stubs/qiskit_bosons.transpiler.presets.generate_preset_occupation_pass_manager.html.md): Generates a preset transpiler pipeline for the occupation basis, from a LevelSpec.
 - [Linear Algebra Utilities](pydoc/qiskit_bosons.linalg.html.md): Linear algebra utilities, such as the Givens decomposition of a unitary matrix.
 - [givens_decomposition](stubs/qiskit_bosons.linalg.givens_decomposition.html.md): Decomposes a unitary matrix into Givens rotations and diagonal phases.
 - [Protocols](pydoc/qiskit_bosons.protocols.html.md): Protocols that a class can satisfy structurally to be usable throughout the package, such as SupportsCommutators.

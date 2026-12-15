@@ -1,3 +1,6 @@
+```rst
+```
+
 <a id="module-qiskit_bosons.circuit"></a>
 
 # Circuit Representation

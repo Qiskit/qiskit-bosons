@@ -1,3 +1,6 @@
+```rst
+```
+
 <a id="grouping-explanation"></a>
 
 # Group operator terms: use the operator structure

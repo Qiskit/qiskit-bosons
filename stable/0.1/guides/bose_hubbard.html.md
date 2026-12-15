@@ -1,3 +1,6 @@
+```rst
+```
+
 <a id="bose-hubbard-getting-started"></a>
 
 # Simulate Bose-Hubbard dynamics with a choice of encoding
@@ -224,9 +227,7 @@ no qubit count. It acts on four bosonic modes:
 {'InitializeModes': 1, 'Evolution': 1}
 ```
 
-([`png`](_downloads/63f820686cc490e919510e10c5099f41/bose_hubbard-9.png), [`hires.png`](_downloads/70d248f195c3c0352fc3172ae2cf5c7d/bose_hubbard-9.hires.png), [`pdf`](_downloads/f03275ae39ca6e29c7995eb13965412f/bose_hubbard-9.pdf))
-
-![A BosonicCircuit on four modes with an InitializeModes gate followed by one Evolution gate.](../_images/bose_hubbard-9.png)
+![A BosonicCircuit on four modes with an InitializeModes gate followed by one Evolution gate.](_build/html/_markdown_build/plot_directive/guides/bose_hubbard-9.*)
 
 The wires are bosonic modes, not qubits. Note that [`InitializeModes`](../stubs/qiskit_bosons.circuit.library.InitializeModes.html.md#qiskit_bosons.circuit.library.InitializeModes) takes **integers**, not
 flags: a mode can hold any number of bosons, so a Fock state is a list of occupation numbers.
@@ -240,9 +241,7 @@ A single [`decompose()`](../stubs/qiskit_bosons.circuit.BosonicCircuit.html.md#q
 {'Evolution': 3, 'InitializeModes': 1}
 ```
 
-([`png`](_downloads/0a231b154e0b2a377c5a5991b0679482/bose_hubbard-11.png), [`hires.png`](_downloads/19eb1c2fa4049515e2340fbee775bfc0/bose_hubbard-11.hires.png), [`pdf`](_downloads/85ae6029601a7e960add3e198a9ec594/bose_hubbard-11.pdf))
-
-![The decomposed BosonicCircuit with one Evolution gate per group.](../_images/bose_hubbard-11.png)
+![The decomposed BosonicCircuit with one Evolution gate per group.](_build/html/_markdown_build/plot_directive/guides/bose_hubbard-11.*)
 
 The first group holds the bonds on modes 0 and 1 and on modes 2 and 3, so its gate spans all four
 modes, and so does the on-site group. The middle bond has a gate of its own on modes 1 and 2.

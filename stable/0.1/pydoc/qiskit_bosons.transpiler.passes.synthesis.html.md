@@ -1,3 +1,6 @@
+```rst
+```
+
 <a id="module-qiskit_bosons.transpiler.passes.synthesis"></a>
 
 <a id="qiskit-bosons-transpiler-passes-synthesis-plugins"></a>

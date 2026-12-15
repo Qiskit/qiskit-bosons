@@ -1,3 +1,6 @@
+```rst
+```
+
 <a id="bosonic-synthesis-explanation"></a>
 
 # Synthesize an Evolution gate in bosonic space
@@ -222,9 +225,7 @@ True
 The exact counts depend on how Qiskit synthesizes the evolution gates, which changes between
 releases, so the plot shows them rather than a table:
 
-([`png`](_downloads/ecbcc4d67bf8f01cd4b4e5ffcc0de2db/bosonic_synthesis-10.png), [`hires.png`](_downloads/33aa8c32087558fccea05c6161cb6ea4/bosonic_synthesis-10.hires.png), [`pdf`](_downloads/0320772ea829547da8e07514206ecf45/bosonic_synthesis-10.pdf))
-
-![Grouped bar chart of the CX count for Lie-Trotter and Suzuki of order 2 and 4, for the Gray and the unary encoding. The counts grow with the order, and the unary bars are higher.](../_images/bosonic_synthesis-10.png)
+![Grouped bar chart of the CX count for Lie-Trotter and Suzuki of order 2 and 4, for the Gray and the unary encoding. The counts grow with the order, and the unary bars are higher.](_build/html/_markdown_build/plot_directive/guides/bosonic_synthesis-10.*)
 
 Each group of bars is a method: Lie-Trotter, Suzuki of order 2, and Suzuki of order 4. The order buys
 accuracy at a price that grows by the factor of the recursion, and the unary encoding pays more than

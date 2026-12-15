@@ -1,3 +1,6 @@
+```rst
+```
+
 <a id="bosonic-circuit-explanation"></a>
 
 # Work with bosonic circuits
@@ -90,9 +93,7 @@ circuit that you can keep decomposing and transpiling.
 <Figure size ... with 1 Axes>
 ```
 
-([`png`](_downloads/79564271ec7e02f69d7225eb17a40b1e/circuit-3.png), [`hires.png`](_downloads/a87b0986e371500adf3e1dd3a51c49e8/circuit-3.hires.png), [`pdf`](_downloads/7f17e3c00ad4fc5c51df7fc7d21c0393/circuit-3.pdf))
-
-![A composed BosonicCircuit.](../_images/circuit-3.png)
+![A composed BosonicCircuit.](_build/html/_markdown_build/plot_directive/guides/circuit-3.*)
 
 By default a new circuit is returned and both operands are left alone. Pass `inplace=True` to
 modify the first one instead, and `front=True` to put the operand *before* the existing
@@ -113,9 +114,7 @@ A narrower circuit can be placed onto a chosen subset of the modes:
 <Figure size ... with 1 Axes>
 ```
 
-([`png`](_downloads/46e8955a8679f469eb6734a0a0b81c9d/circuit-5.png), [`hires.png`](_downloads/10c766c3435d9178daa753d574e47f93/circuit-5.hires.png), [`pdf`](_downloads/796b9446e0baccc6000ffc0014b287cc/circuit-5.pdf))
-
-![A narrow-composed BosonicCircuit.](../_images/circuit-5.png)
+![A narrow-composed BosonicCircuit.](_build/html/_markdown_build/plot_directive/guides/circuit-5.*)
 
 Only another [`BosonicCircuit`](../stubs/qiskit_bosons.circuit.BosonicCircuit.html.md#qiskit_bosons.circuit.BosonicCircuit) is accepted as the operand, because
 Qiskit’s own `compose` would inline qubit gates and bypass the check that `append`
@@ -135,9 +134,7 @@ the repeated body instead of removing one repetition.
 <Figure size ... with 1 Axes>
 ```
 
-([`png`](_downloads/dbefd6e46f2f5a4f9fb6e4cba8d4bfe5/circuit-6.png), [`hires.png`](_downloads/ab9a485ad2af46a6f62a623471f9ea26/circuit-6.hires.png), [`pdf`](_downloads/57d6fbf25cefa55154441c7bc079888f/circuit-6.pdf))
-
-![A repeated BosonicCircuit.](../_images/circuit-6.png)
+![A repeated BosonicCircuit.](_build/html/_markdown_build/plot_directive/guides/circuit-6.*)
 
 This is the circuit-level way to Trotterize: evolve for a short time, and repeat. See
 [Synthesize an Evolution gate in bosonic space](bosonic_synthesis.html.md#bosonic-synthesis-explanation) for the alternative of choosing a product formula on the gate
@@ -158,9 +155,7 @@ name:
 <Figure size ... with 1 Axes>
 ```
 
-([`png`](_downloads/0894e7d066561419daa14cc8570ab5a0/circuit-7.png), [`hires.png`](_downloads/dad39a7d98d3772b0f9fbcac06c6514c/circuit-7.hires.png), [`pdf`](_downloads/71fefd5cfc89469bbd59826daf391f73/circuit-7.pdf))
-
-![A BosonicCircuit with barriers.](../_images/circuit-7.png)
+![A BosonicCircuit with barriers.](_build/html/_markdown_build/plot_directive/guides/circuit-7.*)
 
 `repeat(..., insert_barriers=True)` puts one between consecutive repetitions, and none after the
 last:
@@ -170,9 +165,7 @@ last:
 <Figure size ... with 1 Axes>
 ```
 
-([`png`](_downloads/bc670a1891765047c27e74daddb3aa2f/circuit-8.png), [`hires.png`](_downloads/c24d73bef560023f5e4a0e6daa6ba1eb/circuit-8.hires.png), [`pdf`](_downloads/f8012ec68dabbed702237ba0eb0862b7/circuit-8.pdf))
-
-![A repeated BosonicCircuit with barriers.](../_images/circuit-8.png)
+![A repeated BosonicCircuit with barriers.](_build/html/_markdown_build/plot_directive/guides/circuit-8.*)
 
 ### Barriers and the encoding
 
@@ -189,9 +182,7 @@ of each register it touched**, which is correct under any layout:
 <Figure size ... with 1 Axes>
 ```
 
-([`png`](_downloads/f4abeb78f9205e8ce368d83fb0229a16/circuit-9.png), [`hires.png`](_downloads/74eb315eb0ccf825e0be82f3af7a9c17/circuit-9.hires.png), [`pdf`](_downloads/1908f627af51053a797f55e3b5e77418/circuit-9.pdf))
-
-![A QuantumCircuit showing the expansion of barrier to cover the entire qubit register.](../_images/circuit-9.png)
+![A QuantumCircuit showing the expansion of barrier to cover the entire qubit register.](_build/html/_markdown_build/plot_directive/guides/circuit-9.*)
 
 ## Read out a bosonic circuit
 

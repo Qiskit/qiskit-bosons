@@ -1,6 +1,6 @@
 # BosonicQDrift
 
-### *class* BosonicQDrift(num_terms, , weights=None, rng=None)
+### *class* BosonicQDrift(num_terms, `*`, weights=None, rng=None)
 
 A synthesis method that Trotterizes an [`Evolution`](qiskit_bosons.circuit.library.Evolution.html.md#qiskit_bosons.circuit.library.Evolution) via the qDRIFT protocol.
 

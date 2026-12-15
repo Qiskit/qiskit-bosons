@@ -1,6 +1,6 @@
 # BosonicSuzukiTrotter
 
-### *class* BosonicSuzukiTrotter(order=2, reps=1, , merge_adjacent=True)
+### *class* BosonicSuzukiTrotter(order=2, reps=1, `*`, merge_adjacent=True)
 
 The higher-order Suzuki-Trotter product formula, applied in bosonic space.
 

@@ -36,7 +36,7 @@ The inner circuit’s [`BosonicRegister`](qiskit_bosons.circuit.BosonicRegister.
 
 ### Methods
 
-#### append(gate, bargs, cargs=None, , copy=True)
+#### append(gate, bargs, cargs=None, `*`, copy=True)
 
 Appends a [`BosonicGate`](qiskit_bosons.circuit.BosonicGate.html.md#qiskit_bosons.circuit.BosonicGate) to this circuit.
 
@@ -75,7 +75,7 @@ the qubits encoding the modes it was placed on.
 * **Return type:**
   None
 
-#### compose(other, bargs=None, , front=False, inplace=False)
+#### compose(other, bargs=None, `*`, front=False, inplace=False)
 
 Composes another [`BosonicCircuit`](#qiskit_bosons.circuit.BosonicCircuit) onto this one.
 
@@ -128,7 +128,7 @@ Directly exposes the inner circuit’s [`draw()`](https://quantum.cloud.ibm.com/
 * **Return type:**
   [*Any*](https://docs.python.org/3/library/typing.html#typing.Any)
 
-#### repeat(reps, , insert_barriers=False)
+#### repeat(reps, `*`, insert_barriers=False)
 
 Repeats this circuit `reps` times.
 

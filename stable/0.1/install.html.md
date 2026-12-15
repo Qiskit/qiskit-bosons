@@ -1,3 +1,6 @@
+```rst
+```
+
 # Installation instructions
 
 This page explains how to install the Python API. A C API is not available for

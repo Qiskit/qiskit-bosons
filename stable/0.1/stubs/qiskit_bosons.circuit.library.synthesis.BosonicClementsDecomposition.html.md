@@ -1,6 +1,6 @@
 # BosonicClementsDecomposition
 
-### *class* BosonicClementsDecomposition(, tol=1e-12)
+### *class* BosonicClementsDecomposition(`*`, tol=1e-12)
 
 The decomposition of a mode rotation into a mesh of two-mode rotations and phases.
 
