@@ -1,3 +1,6 @@
+```rst
+```
+
 <a id="spin-models-getting-started"></a>
 
 # Simulate spin chains with hard-core bosons
@@ -290,18 +293,14 @@ circuit, the default first-order formula replaces the gate with one gate per gro
 {'Evolution': 3, 'InitializeModes': 1}
 ```
 
-([`png`](_downloads/391537a3902ed6950e6fbbef7f0ec66f/spin_models-10.png), [`hires.png`](_downloads/05528a063b3accbda9b210f0dc2937a1/spin_models-10.hires.png), [`pdf`](_downloads/3101acf61897e004f202b3dde216d125/spin_models-10.pdf))
-
-![A BosonicCircuit on four modes with an InitializeModes gate followed by three Evolution gates, one for the even bonds, one for the odd bonds, and one for the field.](../_images/spin_models-10.png)
+![A BosonicCircuit on four modes with an InitializeModes gate followed by three Evolution gates, one for the even bonds, one for the odd bonds, and one for the field.](_build/html/_markdown_build/plot_directive/guides/spin_models-10.*)
 
 The wires are bosonic modes, and the gates follow the order of the group indices: the even bonds,
 then the odd bonds, then the field. When you lower this circuit to qubits, each group stays whole,
 as one exponential of its Hamiltonian. The drawing below stops before the qubit stage, so it shows
 those gates and not their decomposition into basis gates:
 
-([`png`](_downloads/e6787f79c79f0e4b5c9a0d3648416623/spin_models-11.png), [`hires.png`](_downloads/5eb5c361e3881238161ced9b6e062d89/spin_models-11.hires.png), [`pdf`](_downloads/05f81d1109946f0e9d4cc02dd6091a66/spin_models-11.pdf))
-
-![The lowered QuantumCircuit on four qubits. X gates on qubits 1 and 3 prepare the occupied sites. Three evolution gates follow, and each one spans all four qubits. The first holds the XX, YY, and ZZ terms of the bonds between qubits 0 and 1 and between qubits 2 and 3. The second holds those of the bond between qubits 1 and 2. The third holds the Z terms of the field on every qubit.](../_images/spin_models-11.png)
+![The lowered QuantumCircuit on four qubits. X gates on qubits 1 and 3 prepare the occupied sites. Three evolution gates follow, and each one spans all four qubits. The first holds the XX, YY, and ZZ terms of the bonds between qubits 0 and 1 and between qubits 2 and 3. The second holds those of the bond between qubits 1 and 2. The third holds the Z terms of the field on every qubit.](_build/html/_markdown_build/plot_directive/guides/spin_models-11.*)
 
 To apply a different product formula, pass it to the gate as `synthesis`. When you decompose the
 circuit, the gate applies that formula, and the pass manager then lowers the result to qubits. The
@@ -348,9 +347,7 @@ True
 On a logarithmic scale, the slope of a curve shows the order of the method. The dashed lines show a
 first-order and a second-order decrease:
 
-([`png`](_downloads/e8efddeeac9aefdcb8dc7c8d98742412/spin_models-14.png), [`hires.png`](_downloads/159d0573c463ef1ed9293135a411f028/spin_models-14.hires.png), [`pdf`](_downloads/fb4134085d662282527b55e821db8881/spin_models-14.pdf))
-
-![Log-log plot of the Trotter error against the number of repetitions of a second-order Suzuki-Trotter formula, from one to sixteen. With the projector expansion, the error falls steeply along a dashed reference line for a second-order decrease. Without it, the error falls more slowly along a dashed reference line for a first-order decrease, and ends more than one order of magnitude above the expanded curve.](../_images/spin_models-14.png)
+![Log-log plot of the Trotter error against the number of repetitions of a second-order Suzuki-Trotter formula, from one to sixteen. With the projector expansion, the error falls steeply along a dashed reference line for a second-order decrease. Without it, the error falls more slowly along a dashed reference line for a first-order decrease, and ends more than one order of magnitude above the expanded curve.](_build/html/_markdown_build/plot_directive/guides/spin_models-14.*)
 
 With the expansion, the error falls by about a factor of four each time the repetitions double,
 which is the behavior of a second-order formula. Without it, the error only halves, which is a
@@ -412,9 +409,7 @@ Pauli operator in its construction order:
 Plot all three sweeps together. The terms, their coefficients, and the product formula are the
 same in each:
 
-([`png`](_downloads/f735a3c0d6b34c80c8522249ad68ffd3/spin_models-18.png), [`hires.png`](_downloads/0fb0fddbf7919276dfd98c063222e1a8/spin_models-18.hires.png), [`pdf`](_downloads/1bba0a1f7e87c4976bfce4fd3f0f9286/spin_models-18.pdf))
-
-![Log-log plot of the Trotter error against the number of repetitions of a second-order Suzuki-Trotter formula, from one to sixteen, with three curves. Two curves are for the bosonic route with the even bonds first and with the odd bonds first, and the third is for the qubit-native route. All three fall at the same rate. The odd-bonds-first curve lies above the other two at every number of repetitions. The qubit-native curve starts below the even-bonds-first curve at one repetition and then follows it closely.](../_images/spin_models-18.png)
+![Log-log plot of the Trotter error against the number of repetitions of a second-order Suzuki-Trotter formula, from one to sixteen, with three curves. Two curves are for the bosonic route with the even bonds first and with the odd bonds first, and the third is for the qubit-native route. All three fall at the same rate. The odd-bonds-first curve lies above the other two at every number of repetitions. The qubit-native curve starts below the even-bonds-first curve at one repetition and then follows it closely.](_build/html/_markdown_build/plot_directive/guides/spin_models-18.*)
 
 The order of the groups moves the curve and does not change its slope. Both orders converge at the
 second order, but the two orders have different errors at every number of repetitions. The order is
@@ -462,9 +457,7 @@ The circuit has one gate for the even bonds and one for the odd bonds. Decompose
 their structure. The even bonds act on the qubit pairs (0, 1), (2, 3), and (4, 5) at the same time,
 and the odd bonds act on (1, 2) and (3, 4) after them:
 
-([`png`](_downloads/5295fa2eaa0c5f10e089341f011f5dfe/spin_models-21.png), [`hires.png`](_downloads/03be743be445eff0e558f2a0463975a1/spin_models-21.hires.png), [`pdf`](_downloads/c9f407651332e919a4095b78809f1967/spin_models-21.pdf))
-
-![A QuantumCircuit on six qubits. Three bonds on qubit pairs 0 and 1, 2 and 3, and 4 and 5 each apply an RXX, an RYY, and a ZZ rotation at the same time. Two bonds on qubit pairs 1 and 2, and 3 and 4 then apply the same three rotations.](../_images/spin_models-21.png)
+![A QuantumCircuit on six qubits. Three bonds on qubit pairs 0 and 1, 2 and 3, and 4 and 5 each apply an RXX, an RYY, and a ZZ rotation at the same time. Two bonds on qubit pairs 1 and 2, and 3 and 4 then apply the same three rotations.](_build/html/_markdown_build/plot_directive/guides/spin_models-21.*)
 
 To count the depth, use the following two helpers. The first reports the depth of the two-qubit
 gates. The second builds the same step natively from a
@@ -513,9 +506,7 @@ True
 True
 ```
 
-([`png`](_downloads/5403a524a623bb84fc19f8038925545b/spin_models-23.png), [`hires.png`](_downloads/6639577deaff6359b03eb1053e56e8c4/spin_models-23.hires.png), [`pdf`](_downloads/4f2f8f0563d8fdbbf1a2040ca05e79a3/spin_models-23.pdf))
-
-![Two-qubit depth of one first-order step against the number of sites, from four to twelve. The depth for bosonic brickwork groups and for a SparseObservable with one gate per layer is constant, and the two lines coincide. The depth for one bosonic group and for a SparseObservable with a single gate grows linearly, and those two lines coincide as well.](../_images/spin_models-23.png)
+![Two-qubit depth of one first-order step against the number of sites, from four to twelve. The depth for bosonic brickwork groups and for a SparseObservable with one gate per layer is constant, and the two lines coincide. The depth for one bosonic group and for a SparseObservable with a single gate grows linearly, and those two lines coincide as well.](_build/html/_markdown_build/plot_directive/guides/spin_models-23.*)
 
 The depth of the brickwork grouping is constant, because the bonds of each layer run in parallel.
 With one group or one gate, every bond waits for the one before it, and the depth grows with the
@@ -563,9 +554,7 @@ True
 The plot shows the CX count and the two-qubit depth of one step against the length of the chain,
 at both optimization levels:
 
-([`png`](_downloads/5bfe80062d31817ba61b899f525722c9/spin_models-25.png), [`hires.png`](_downloads/b69c5ba0d18af6fd09b08a212c61c24a/spin_models-25.hires.png), [`pdf`](_downloads/a51bcd26d92ff3b4d76af7ec808a6f56/spin_models-25.pdf))
-
-![Two panels against the number of sites, from four to twelve. The left panel shows the CX count, which grows linearly for every curve, and is lower at optimization level 3 than at level 0 for both groupings. The two level 3 curves in this panel coincide. The right panel shows the two-qubit depth. For brickwork groups it is constant, and lower at level 3 than at level 0. For one group it grows linearly at both levels.](../_images/spin_models-25.png)
+![Two panels against the number of sites, from four to twelve. The left panel shows the CX count, which grows linearly for every curve, and is lower at optimization level 3 than at level 0 for both groupings. The two level 3 curves in this panel coincide. The right panel shows the two-qubit depth. For brickwork groups it is constant, and lower at level 3 than at level 0. For one group it grows linearly at both levels.](_build/html/_markdown_build/plot_directive/guides/spin_models-25.*)
 
 The two panels show different results. On the left, level 3 brings the CX count down to the same
 value for both groupings. From level 2 on, Qiskit resynthesizes each two-qubit block as a whole and

@@ -1,3 +1,6 @@
+```rst
+```
+
 <a id="module-qiskit_bosons.mappers"></a>
 
 # Representation Mappers

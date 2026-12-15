@@ -51,7 +51,7 @@ The [`LevelSpec`](qiskit_bosons.mappers.LevelSpec.html.md#qiskit_bosons.mappers.
 
 ### Methods
 
-#### run(in_node, out_dag, , b2q_layout)
+#### run(in_node, out_dag, `*`, b2q_layout)
 
 Runs this transpilation plugin.
 

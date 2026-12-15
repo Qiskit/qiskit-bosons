@@ -1,6 +1,6 @@
 # ModeRotation
 
-### *class* ModeRotation(rotation_unitary, , synthesis=None)
+### *class* ModeRotation(rotation_unitary, `*`, synthesis=None)
 
 Implements a passive linear-optical mode transformation.
 

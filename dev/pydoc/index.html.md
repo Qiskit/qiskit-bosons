@@ -1,3 +1,6 @@
+```rst
+```
+
 # `qiskit-bosons` Python API reference
 
 This is the reference for the Python API of the `qiskit-bosons` package.

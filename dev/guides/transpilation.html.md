@@ -1,3 +1,6 @@
+```rst
+```
+
 <a id="transpilation-explanation"></a>
 
 # Transpile bosonic circuits
@@ -140,9 +143,7 @@ d=4: 4 qubits; map-first: 22 Pauli terms to place by hand
 The entangling-gate count depends on how Qiskit synthesizes the evolution gate, which changes
 between releases, so plot it:
 
-([`png`](_downloads/9f50f18f5babfcdb133d6d7a1d6f3ffa/transpilation-4.png), [`hires.png`](_downloads/4a814976d243057c06a2ed96de294790/transpilation-4.hires.png), [`pdf`](_downloads/8e1393f6f0c4c26c4d32da178e1d079c/transpilation-4.pdf))
-
-![CX count of the lowered circuit against the number of levels d, growing quickly with d.](../_images/transpilation-4.png)
+![CX count of the lowered circuit against the number of levels d, growing quickly with d.](_build/html/_markdown_build/plot_directive/guides/transpilation-4.*)
 
 The count grows quickly with the cutoff, which is the reason to keep the cutoff a
 parameter of the transpilation and not of the circuit. The two routes are equivalent here, but

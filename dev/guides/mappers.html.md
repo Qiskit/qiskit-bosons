@@ -1,3 +1,6 @@
+```rst
+```
+
 <a id="mappers-explanation"></a>
 
 # Map operator representations
@@ -344,9 +347,7 @@ short time, and count the two-qubit gates after Qiskit’s transpilation:
 The exact counts depend on how Qiskit synthesizes the evolution gate, which changes between
 releases, so plot them:
 
-([`png`](_downloads/97c88d3ba2c271c89ed56d97abd926e8/mappers-14.png), [`hires.png`](_downloads/4dac5e877cf69895bec89a4f3bdc7af9/mappers-14.hires.png), [`pdf`](_downloads/f5ebe03d9194983322b0498365c8784a/mappers-14.pdf))
-
-![CX count against the number of levels d for the four encodings. The unary_projected count grows fastest, the unary_unprojected count grows linearly, and the Gray code is the cheapest.](../_images/mappers-14.png)
+![CX count against the number of levels d for the four encodings. The unary_projected count grows fastest, the unary_unprojected count grows linearly, and the Gray code is the cheapest.](_build/html/_markdown_build/plot_directive/guides/mappers-14.*)
 
 The unprojected count grows linearly with $d$, because each of the $d - 1$ transitions
 is a two-qubit rotation. The projected count grows much faster, because every term acts on all

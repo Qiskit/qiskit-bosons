@@ -1,6 +1,6 @@
 # B2BSynthesis
 
-### *class* B2BSynthesis(config=None, , apply=True, filter=None)
+### *class* B2BSynthesis(config=None, `*`, apply=True, filter=None)
 
 A transpilation pass breaking gates down into smaller ones in bosonic space.
 

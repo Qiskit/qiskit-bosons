@@ -1,3 +1,6 @@
+```rst
+```
+
 <a id="module-qiskit_bosons.circuit.library.synthesis"></a>
 
 # Circuit Library Synthesis (`B2B`)

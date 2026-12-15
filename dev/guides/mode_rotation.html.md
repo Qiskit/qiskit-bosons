@@ -1,3 +1,6 @@
+```rst
+```
+
 <a id="mode-rotation-explanation"></a>
 
 # Rotate bosonic modes

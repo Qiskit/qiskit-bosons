@@ -1,6 +1,6 @@
 # BosonicGate
 
-### *class* BosonicGate(name, num_modes, , params=None, , label=None, synthesis=None, atomic=False)
+### *class* BosonicGate(name, num_modes, `/`, params=None, `*`, label=None, synthesis=None, atomic=False)
 
 The base class for all bosonic gates.
 
