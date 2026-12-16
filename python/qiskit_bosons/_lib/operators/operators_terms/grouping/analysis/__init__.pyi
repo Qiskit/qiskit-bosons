@@ -27,11 +27,6 @@ def group_coeff_means(op: OperatorTrait) -> typing.Optional[builtins.list[builti
     only for it to be aggregated back down to one value per group, whereas this returns just the
     ``num_groups()`` reduced values.
     
-    .. note::
-       The group indices must be contiguous (see
-       :attr:`~qiskit_bosons.operators.BosonOperator.groups`). Should an index nevertheless be
-       carried by no term, it weighs ``0.0``, which keeps it out of the sample.
-    
     .. doctest::
     
         >>> from qiskit_bosons.operators import BosonOperator
@@ -70,10 +65,6 @@ def groups_are_hermitian(op: OperatorTrait, *, atol: builtins.float = 1e-08) -> 
     what Qiskit's :class:`~qiskit.circuit.library.PauliEvolutionGate` requires of each group once
     mapped: a lone hopping term ``b†_i b_j`` is not Hermitian, so it has to share a group with its
     adjoint. If the operator tracks no groups, this returns ``None``.
-    
-    The group indices must be contiguous (see
-    :attr:`~qiskit_bosons.operators.BosonOperator.groups`). Should an index nevertheless be carried
-    by no term, its empty group counts as Hermitian, because the zero operator is.
     
     .. note::
        This is *not* implied by (nor does it imply) :func:`.groups_have_uniform_coeffs`. Uniform
@@ -118,8 +109,7 @@ def groups_have_uniform_coeffs(op: OperatorTrait, *, atol: builtins.float = 1e-0
     form, since a conjugate pair with complex coefficients has equal magnitudes but unequal
     coefficients. If the operator tracks no groups, this returns ``None``.
     
-    A single-term group is trivially uniform, and so is an empty one, should an index be carried by
-    no term despite the group indices having to be contiguous.
+    A single-term group is trivially uniform.
     
     .. note::
        This is *not* a weaker form of :func:`.groups_are_hermitian`: neither implies the other.

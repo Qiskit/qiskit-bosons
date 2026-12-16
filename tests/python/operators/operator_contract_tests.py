@@ -164,15 +164,15 @@ class OperatorContractTests:
     def test_deepcopy_is_independent(self: _OperatorClassProvider):
         """``deepcopy`` must copy the group assignment, not share it."""
         cls = self.get_class()
-        op = cls.from_dict({(): 1})
-        op.groups = [0]
+        op = cls.from_dict({(): 1}) + cls.from_dict({(): 2})
+        op.groups = [0, 1]
 
         clone = copy.deepcopy(op)
-        clone.groups = [5]
+        clone.groups = [1, 0]
         clone += cls.from_dict({(): 1})
 
-        assert op.groups == [0], "mutating the copy's groups changed the original"
-        assert op.equiv(cls.from_dict({(): 1})), "mutating the copy changed the original's terms"
+        assert op.groups == [0, 1], "mutating the copy's groups changed the original"
+        assert op.equiv(cls.from_dict({(): 3})), "mutating the copy changed the original's terms"
 
     def test_pow_modulo_is_accepted(self: _OperatorClassProvider):
         """``pow(op, exponent, None)`` must behave like the two-argument form."""

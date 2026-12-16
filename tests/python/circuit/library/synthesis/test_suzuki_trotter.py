@@ -253,14 +253,6 @@ class TestConstantFactors:
         assert not circuit.data
         assert float(circuit.global_phase) == pytest.approx((-0.75 * TIME) % (2 * np.pi))
 
-    def test_an_empty_group_emits_nothing(self):
-        """A gap in the group indices is unsupported, but must not produce a zero-mode gate."""
-        operator = BosonOperator.from_terms_with_groups([(a, c, 0) for a, c in HOPPING])
-        operator.groups = [1, 1]  # group 0 is empty
-        circuit = self._synthesize(BosonicLieTrotter(), operator)
-        assert len(circuit.data) == 1
-        assert float(circuit.global_phase) == 0.0
-
     def test_a_parametrized_time_gives_a_parametrized_phase(self):
         time = Parameter("t")
         operator = BosonOperator.from_terms([([], 0.5)])
