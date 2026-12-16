@@ -46,11 +46,6 @@ class TestGroupCoeffMeans:
     def test_ungrouped_is_none(self):
         assert group_coeff_means(_op([1.0, 1.0, 1.0])) is None
 
-    def test_unused_index_weighs_zero(self):
-        # a weight of 0.0 (rather than NaN) keeps the index out of a sample
-        op = _op([1.0, 1.0, 2.0], [0, 0, 2])
-        assert group_coeff_means(op) == pytest.approx([1.0, 0.0, 2.0])
-
     def test_grouped_operator_without_terms(self):
         op = BosonOperator.zero()
         op.groups = []
@@ -68,11 +63,6 @@ class TestGroupsAreHermitian:
 
     def test_ungrouped_is_none(self):
         assert groups_are_hermitian(_op([1.0, 1.0, 1.0])) is None
-
-    def test_unused_index_is_hermitian(self):
-        # the zero operator is Hermitian
-        op = _op([1.0, 1.0, 1.0], [0, 0, 2])
-        assert groups_are_hermitian(op) == [True, True, False]
 
     def test_mismatched_pair_coefficients_are_not_hermitian(self):
         # b†_0 b_1 + 2 b†_1 b_0 is not its own adjoint
@@ -129,9 +119,9 @@ class TestGroupsHaveUniformCoeffs:
         assert groups_have_uniform_coeffs(op) == [True, True]
         assert groups_have_uniform_coeffs(op, atol=1e-12) == [False, True]
 
-    def test_unused_and_single_term_groups_are_trivially_uniform(self):
-        op = _op([1.0, 2.0, 3.0], [0, 1, 3])
-        assert groups_have_uniform_coeffs(op) == [True, True, True, True]
+    def test_single_term_groups_are_trivially_uniform(self):
+        op = _op([1.0, 2.0, 3.0], [0, 1, 2])
+        assert groups_have_uniform_coeffs(op) == [True, True, True]
 
     def test_rejects_unsupported_type(self):
         with pytest.raises(TypeError, match="expects a BosonOperator"):

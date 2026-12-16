@@ -1,0 +1,18 @@
+---
+upgrade:
+  - |
+    Group indices with a gap are now rejected. The indices of
+    :attr:`~qiskit_bosons.operators.BosonOperator.groups` must form the contiguous range
+    ``0, 1, ..., num_groups() - 1``, with every index up to the largest one carried by at least one
+    term. Assigning the attribute, calling
+    :meth:`~qiskit_bosons.operators.BosonOperator.from_terms_with_groups` or unpickling an operator
+    with indices such as ``[0, 2]`` now raises a ``ValueError`` that names the first missing index.
+
+    Everything that consumes a grouping counts its groups with
+    :meth:`~qiskit_bosons.operators.BosonOperator.num_groups`, which is the largest index plus one,
+    so a gap used to be an empty group: it had an entry of its own in the results of
+    :func:`~qiskit_bosons.operators.terms.group_coeff_means` and the other per-group functions, and
+    needed one in the ``weights`` of
+    :class:`~qiskit_bosons.circuit.library.synthesis.BosonicQDrift`. If your indices have gaps,
+    number the groups again, for example with
+    ``{index: new for new, index in enumerate(sorted(set(groups)))}``.

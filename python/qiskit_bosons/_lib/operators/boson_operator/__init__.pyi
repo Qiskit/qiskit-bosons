@@ -327,8 +327,8 @@ class BosonOperator:
         counts its groups with :meth:`num_groups`, so an index that no term carries is an empty group
         to them, which, for example, :func:`~qiskit_bosons.operators.terms.group_coeff_means`
         reports a weight for and the ``weights`` of
-        :class:`~qiskit_bosons.circuit.library.synthesis.BosonicQDrift` need an entry for. This is
-        not checked yet.
+        :class:`~qiskit_bosons.circuit.library.synthesis.BosonicQDrift` need an entry for. Assigning
+        indices with a gap therefore raises a ``ValueError``.
         
         For more information refer to the :ref:`grouping_explanation` guide.
         """
@@ -342,7 +342,8 @@ class BosonOperator:
                 ``None`` to clear the group indices is always allowed. This is validated here because
                 nothing downstream re-checks it: too few indices would silently drop the trailing
                 terms wherever terms are iterated together with their groups, and too many would make
-                :meth:`num_groups` report groups that no term carries.
+                :meth:`num_groups` report groups that no term carries. Also raised if the indices do
+                not form the contiguous range ``0, 1, ..., num_groups() - 1``, for the same reason.
         """
     def __add__(self, other: BosonOperator) -> BosonOperator: ...
     def __iadd__(self, other: BosonOperator) -> None: ...
@@ -680,6 +681,10 @@ class BosonOperator:
         
         Returns:
             A new operator.
+        
+        Raises:
+            ValueError: if the group indices do not form the contiguous range
+                ``0, 1, ..., num_groups() - 1``.
         """
     def has_groups(self) -> builtins.bool:
         r"""
@@ -1110,7 +1115,8 @@ class BosonOperator:
         Restores this operator's :attr:`groups` from its pickled state.
         
         Raises:
-            ValueError: if the pickled group indices do not number one per term. This is the one
+            ValueError: if the pickled group indices do not number one per term, or do not form the
+                contiguous range ``0, 1, ..., num_groups() - 1``. This is the one
                 route by which externally supplied group indices reach an operator without passing
                 through the :attr:`groups` setter, so it is validated rather than trusted: a payload
                 from an incompatible version, or a hand-edited one, would otherwise construct an

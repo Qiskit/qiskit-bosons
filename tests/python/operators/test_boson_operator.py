@@ -454,8 +454,8 @@ class TestPickle(unittest.TestCase):
     def test_getstate_setstate(self):
         op = BosonOperator.from_dict({(cre(0), ann(0)): 1.0})
         assert op.__getstate__() is None
-        op.__setstate__([3])
-        assert op.groups == [3]
+        op.__setstate__([0])
+        assert op.groups == [0]
 
     def test_deepcopy(self):
         op = BosonOperator.from_dict({(cre(0), cre(0)): 1.0})
@@ -518,11 +518,27 @@ class TestGroups(unittest.TestCase):
         # group 0 holds |1| and |3j| -> mean 2.0; group 1 holds |-2| -> 2.0
         assert group_coeff_means(op) == pytest.approx([2.0, 2.0])
 
-    def test_empty_group_weighs_zero(self):
+    def test_groups_contiguity_is_validated(self):
+        """A gap would be an empty group to everything that counts groups with ``num_groups``."""
         op = BosonOperator.from_dict({(cre(0), ann(0)): 1.0, (cre(1), ann(1)): 1.0})
-        op.groups = [0, 2]
-        assert op.num_groups() == 3
-        assert group_coeff_means(op) == pytest.approx([1.0, 0.0, 1.0])
+        for wrong, missing in (([0, 2], 1), ([1, 1], 0), ([5, 0], 1)):
+            with pytest.raises(ValueError, match=f"no term carries index {missing}$"):
+                op.groups = wrong
+            # a rejected assignment leaves the operator untouched
+            assert not op.has_groups()
+        # the order of the indices does not matter, only that none is skipped
+        op.groups = [1, 0]
+        assert op.num_groups() == 2
+
+    def test_from_terms_with_groups_validates_contiguity(self):
+        with pytest.raises(ValueError, match=r"no term carries index 0$"):
+            BosonOperator.from_terms_with_groups([([cre(0), ann(0)], 1.0, 1)])
+
+    def test_unpickling_validates_contiguity(self):
+        op = BosonOperator.from_dict({(cre(0), ann(1)): 1.0, (cre(1), ann(0)): 1.0})
+        with pytest.raises(ValueError, match=r"no term carries index 1$"):
+            op.__setstate__([0, 2])
+        assert not op.has_groups()
 
     def test_group_weights_was_removed(self):
         """The method became the free function :func:`group_coeff_means`."""
