@@ -132,11 +132,18 @@ class OperatorTrait(Protocol):
 
     @property
     def groups(self) -> list[int] | None:
-        """Returns the groups indices."""
+        """Returns the groups indices.
+
+        The indices must form the contiguous range ``0, 1, ..., num_groups() - 1``: every index up
+        to the largest one must be carried by at least one term. This is not checked yet. See
+        :attr:`.BosonOperator.groups` for why it matters.
+        """
 
     @groups.setter
     def groups(self, groups: list[int] | None) -> None:
         """Sets the groups indices.
+
+        The indices must be contiguous, as described for the getter. This is not checked yet.
 
         Raises:
             ValueError: if the number of group indices differs from the number of terms. Assigning
@@ -151,7 +158,11 @@ class OperatorTrait(Protocol):
         """
 
     def num_groups(self) -> int | None:
-        """Returns the number of groups."""
+        """Returns the number of groups.
+
+        This is the largest group index plus 1, or ``None`` if the operator tracks no groups. Since
+        the group indices must be contiguous, it is also the number of distinct indices.
+        """
 
     def split_out_groups(self, group_indices: Sequence[int] | None = None) -> list[Self]:
         """Splits this operator into an optional list of new operators based on its :attr:`.groups`.
