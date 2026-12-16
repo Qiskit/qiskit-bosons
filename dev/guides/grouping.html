@@ -436,10 +436,16 @@ index up to the largest one carried by at least one term. Everything that consum
 its groups with <a class="reference internal" href="../stubs/qiskit_bosons.operators.BosonOperator.html#qiskit_bosons.operators.BosonOperator.num_groups" title="qiskit_bosons.operators.BosonOperator.num_groups"><code class="xref py py-meth docutils literal notranslate"><span class="pre">num_groups()</span></code></a>, which is the largest
 index plus one, so an index that no term carries is an empty group to them. Such a group has an
 entry of its own in every per-group result, and needs one in the <code class="docutils literal notranslate"><span class="pre">weights</span></code> that you pass to
-<a class="reference internal" href="../stubs/qiskit_bosons.circuit.library.synthesis.BosonicQDrift.html#qiskit_bosons.circuit.library.synthesis.BosonicQDrift" title="qiskit_bosons.circuit.library.synthesis.BosonicQDrift"><code class="xref py py-class docutils literal notranslate"><span class="pre">BosonicQDrift</span></code></a>. This is not checked yet, so keep
-the indices contiguous yourself: give each new group the next free index, as the example above does
-by giving the on-site group the index <code class="docutils literal notranslate"><span class="pre">len(bonds)</span></code>, and number the groups again when you drop
-some of them, as
+<a class="reference internal" href="../stubs/qiskit_bosons.circuit.library.synthesis.BosonicQDrift.html#qiskit_bosons.circuit.library.synthesis.BosonicQDrift" title="qiskit_bosons.circuit.library.synthesis.BosonicQDrift"><code class="xref py py-class docutils literal notranslate"><span class="pre">BosonicQDrift</span></code></a>. A gap is therefore rejected:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="k">try</span><span class="p">:</span>
+<span class="gp">... </span>    <span class="n">hamiltonian</span><span class="o">.</span><span class="n">groups</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">]</span>
+<span class="gp">... </span><span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
+<span class="gp">... </span>    <span class="nb">print</span><span class="p">(</span><span class="n">error</span><span class="p">)</span>
+<span class="go">the group indices must run contiguously from 0 to the largest one, 3, but no term carries index 1</span>
+</pre></div>
+</div>
+<p>Give each new group the next free index, as the example above does by giving the on-site group the
+index <code class="docutils literal notranslate"><span class="pre">len(bonds)</span></code>, and number the groups again when you drop some of them, as
 <a class="reference internal" href="../stubs/qiskit_bosons.operators.terms.filter_diagonal_terms.html#qiskit_bosons.operators.terms.filter_diagonal_terms" title="qiskit_bosons.operators.terms.filter_diagonal_terms"><code class="xref py py-func docutils literal notranslate"><span class="pre">filter_diagonal_terms()</span></code></a> does.</p>
 </section>
 <section id="check-what-the-consumer-relies-on">

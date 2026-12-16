@@ -79,10 +79,18 @@ index up to the largest one carried by at least one term. Everything that consum
 its groups with [`num_groups()`](../stubs/qiskit_bosons.operators.BosonOperator.html.md#qiskit_bosons.operators.BosonOperator.num_groups), which is the largest
 index plus one, so an index that no term carries is an empty group to them. Such a group has an
 entry of its own in every per-group result, and needs one in the `weights` that you pass to
-[`BosonicQDrift`](../stubs/qiskit_bosons.circuit.library.synthesis.BosonicQDrift.html.md#qiskit_bosons.circuit.library.synthesis.BosonicQDrift). This is not checked yet, so keep
-the indices contiguous yourself: give each new group the next free index, as the example above does
-by giving the on-site group the index `len(bonds)`, and number the groups again when you drop
-some of them, as
+[`BosonicQDrift`](../stubs/qiskit_bosons.circuit.library.synthesis.BosonicQDrift.html.md#qiskit_bosons.circuit.library.synthesis.BosonicQDrift). A gap is therefore rejected:
+
+```pycon
+>>> try:
+...     hamiltonian.groups = [0, 0, 2, 2, 3, 3, 3]
+... except ValueError as error:
+...     print(error)
+the group indices must run contiguously from 0 to the largest one, 3, but no term carries index 1
+```
+
+Give each new group the next free index, as the example above does by giving the on-site group the
+index `len(bonds)`, and number the groups again when you drop some of them, as
 [`filter_diagonal_terms()`](../stubs/qiskit_bosons.operators.terms.filter_diagonal_terms.html.md#qiskit_bosons.operators.terms.filter_diagonal_terms) does.
 
 ## Check what the consumer relies on

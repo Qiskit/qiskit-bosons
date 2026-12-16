@@ -11,10 +11,6 @@ what Qiskit’s [`PauliEvolutionGate`](https://quantum.cloud.ibm.com/docs/api/qi
 mapped: a lone hopping term `b†_i b_j` is not Hermitian, so it has to share a group with its
 adjoint. If the operator tracks no groups, this returns `None`.
 
-The group indices must be contiguous (see
-[`groups`](qiskit_bosons.operators.BosonOperator.html.md#qiskit_bosons.operators.BosonOperator.groups)). Should an index nevertheless be carried
-by no term, its empty group counts as Hermitian, because the zero operator is.
-
 #### NOTE
 This is *not* implied by (nor does it imply) [`groups_have_uniform_coeffs()`](qiskit_bosons.operators.terms.groups_have_uniform_coeffs.html.md#qiskit_bosons.operators.terms.groups_have_uniform_coeffs). Uniform
 coefficients do not make a group Hermitian, and a Hermitian group may mix magnitudes.

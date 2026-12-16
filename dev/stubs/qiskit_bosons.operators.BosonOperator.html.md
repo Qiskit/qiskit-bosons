@@ -274,8 +274,8 @@ to the largest one must be carried by at least one term. Everything that consume
 counts its groups with [`num_groups()`](#qiskit_bosons.operators.BosonOperator.num_groups), so an index that no term carries is an empty group
 to them, which, for example, [`group_coeff_means()`](qiskit_bosons.operators.terms.group_coeff_means.html.md#qiskit_bosons.operators.terms.group_coeff_means)
 reports a weight for and the `weights` of
-[`BosonicQDrift`](qiskit_bosons.circuit.library.synthesis.BosonicQDrift.html.md#qiskit_bosons.circuit.library.synthesis.BosonicQDrift) need an entry for. This is
-not checked yet.
+[`BosonicQDrift`](qiskit_bosons.circuit.library.synthesis.BosonicQDrift.html.md#qiskit_bosons.circuit.library.synthesis.BosonicQDrift) need an entry for. Assigning
+indices with a gap therefore raises a `ValueError`.
 
 For more information refer to the [Group operator terms: use the operator structure](../guides/grouping.html.md#grouping-explanation) guide.
 
@@ -454,6 +454,9 @@ True
   **terms** – an iterator of terms as produced by [`iter_terms_with_groups()`](#qiskit_bosons.operators.BosonOperator.iter_terms_with_groups).
 * **Returns:**
   A new operator.
+* **Raises:**
+  [**ValueError**](https://docs.python.org/3/builtins/exceptions.html#ValueError) – if the group indices do not form the contiguous range
+      `0, 1, ..., num_groups() - 1`.
 
 #### get_actions()
 

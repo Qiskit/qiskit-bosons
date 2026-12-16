@@ -52,6 +52,22 @@
   To keep the lowered circuit the same with and without the pass, write the operators of
   evolutions on the same modes in one order, for example in normal order.
 
+- Group indices with a gap are now rejected. The indices of
+  [`groups`](stubs/qiskit_bosons.operators.BosonOperator.html.md#qiskit_bosons.operators.BosonOperator.groups) must form the contiguous range
+  `0, 1, ..., num_groups() - 1`, with every index up to the largest one carried by at least one
+  term. Assigning the attribute, calling
+  [`from_terms_with_groups()`](stubs/qiskit_bosons.operators.BosonOperator.html.md#qiskit_bosons.operators.BosonOperator.from_terms_with_groups) or unpickling an operator
+  with indices such as `[0, 2]` now raises a `ValueError` that names the first missing index.
+
+  Everything that consumes a grouping counts its groups with
+  [`num_groups()`](stubs/qiskit_bosons.operators.BosonOperator.html.md#qiskit_bosons.operators.BosonOperator.num_groups), which is the largest index plus one,
+  so a gap used to be an empty group: it had an entry of its own in the results of
+  [`group_coeff_means()`](stubs/qiskit_bosons.operators.terms.group_coeff_means.html.md#qiskit_bosons.operators.terms.group_coeff_means) and the other per-group functions, and
+  needed one in the `weights` of
+  [`BosonicQDrift`](stubs/qiskit_bosons.circuit.library.synthesis.BosonicQDrift.html.md#qiskit_bosons.circuit.library.synthesis.BosonicQDrift). If your indices have gaps,
+  number the groups again, for example with
+  `{index: new for new, index in enumerate(sorted(set(groups)))}`.
+
 - The second argument that `MapperFnEvolutionSynthesis`
   passes to its `mapper_fn` is
   now the number of modes of the bosonic register. It used to be the number of qubits of the

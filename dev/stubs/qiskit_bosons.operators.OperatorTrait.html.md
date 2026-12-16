@@ -13,7 +13,7 @@ Bases: [`Protocol`](https://docs.python.org/3/library/typing.html#typing.Protoco
 Returns the groups indices.
 
 The indices must form the contiguous range `0, 1, ..., num_groups() - 1`: every index up
-to the largest one must be carried by at least one term. This is not checked yet. See
+to the largest one must be carried by at least one term. See
 [`BosonOperator.groups`](qiskit_bosons.operators.BosonOperator.html.md#qiskit_bosons.operators.BosonOperator.groups) for why it matters.
 
 ### Methods
@@ -48,6 +48,9 @@ Constructs a new operator from an iterator (see also [`iter_terms()`](#qiskit_bo
 
 Constructs a new operator from an iterator (see also [`iter_terms_with_groups()`](#qiskit_bosons.operators.OperatorTrait.iter_terms_with_groups)).
 
+* **Raises:**
+  [**ValueError**](https://docs.python.org/3/builtins/exceptions.html#ValueError) – if the group indices do not form the contiguous range
+      `0, 1, ..., num_groups() - 1`.
 * **Parameters:**
   **terms** ([*Iterable*](https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterable))
 * **Return type:**
