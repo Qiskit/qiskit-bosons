@@ -17,7 +17,9 @@ from __future__ import annotations
 from collections import defaultdict
 from itertools import pairwise
 
+import numpy as np
 import pytest
+from qiskit.circuit import Parameter
 from qiskit_bosons.circuit.library import Evolution
 from qiskit_bosons.circuit.library.synthesis import (
     B2BSynthesisPlugin,
@@ -215,6 +217,61 @@ class TestSynthesize:
         assert len(by_support) == len(groups)
         for total in by_support.values():
             assert total == pytest.approx(TIME)
+
+
+HOPPING = [([cre(0), ann(1)], 1.0), ([cre(1), ann(0)], 1.0)]
+
+
+class TestConstantFactors:
+    """A factor acting on no mode is a global phase, never a gate on zero modes."""
+
+    @staticmethod
+    def _synthesize(synthesis: B2BSynthesisPlugin, operator: BosonOperator, time=TIME):
+        return synthesis.synthesize(Evolution(2, operator, time=time))._inner
+
+    @pytest.mark.parametrize(
+        "operator",
+        [
+            BosonOperator.from_terms_with_groups([(a, c, 0) for a, c in HOPPING] + [([], 0.5, 1)]),
+            BosonOperator.from_terms([*HOPPING, ([], 0.5)]),
+        ],
+        ids=["grouped", "ungrouped"],
+    )
+    @pytest.mark.parametrize(
+        "synthesis",
+        [BosonicLieTrotter(), BosonicSuzukiTrotter(order=2), BosonicSuzukiTrotter(order=4, reps=3)],
+        ids=["lie", "suzuki2", "suzuki4x3"],
+    )
+    def test_a_constant_term_becomes_the_global_phase(self, operator, synthesis):
+        circuit = self._synthesize(synthesis, operator)
+        assert all(inst.operation.num_qubits > 0 for inst in circuit.data)
+        assert float(circuit.global_phase) == pytest.approx((-0.5 * TIME) % (2 * np.pi))
+
+    def test_several_constant_terms_in_one_group_are_summed(self):
+        operator = BosonOperator.from_terms_with_groups([([], 0.25, 0), ([], 0.5, 0)])
+        circuit = self._synthesize(BosonicLieTrotter(), operator)
+        assert not circuit.data
+        assert float(circuit.global_phase) == pytest.approx((-0.75 * TIME) % (2 * np.pi))
+
+    def test_an_empty_group_emits_nothing(self):
+        """A gap in the group indices is unsupported, but must not produce a zero-mode gate."""
+        operator = BosonOperator.from_terms_with_groups([(a, c, 0) for a, c in HOPPING])
+        operator.groups = [1, 1]  # group 0 is empty
+        circuit = self._synthesize(BosonicLieTrotter(), operator)
+        assert len(circuit.data) == 1
+        assert float(circuit.global_phase) == 0.0
+
+    def test_a_parametrized_time_gives_a_parametrized_phase(self):
+        time = Parameter("t")
+        operator = BosonOperator.from_terms([([], 0.5)])
+        circuit = self._synthesize(BosonicLieTrotter(), operator, time=time)
+        bound = circuit.assign_parameters({time: TIME})
+        assert float(bound.global_phase) == pytest.approx((-0.5 * TIME) % (2 * np.pi))
+
+    def test_a_complex_constant_is_rejected(self):
+        operator = BosonOperator.from_terms([([], 0.5j)])
+        with pytest.raises(ValueError, match="not unitary"):
+            self._synthesize(BosonicLieTrotter(), operator)
 
 
 class TestAccuracy:
