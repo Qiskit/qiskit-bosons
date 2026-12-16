@@ -55,7 +55,9 @@ macro_rules! dispatch {
 /// ``num_groups()`` reduced values.
 ///
 /// .. note::
-///    A group index that no term carries weighs ``0.0``, which keeps it out of the sample.
+///    The group indices must be contiguous (see
+///    :attr:`~qiskit_bosons.operators.BosonOperator.groups`). Should an index nevertheless be
+///    carried by no term, it weighs ``0.0``, which keeps it out of the sample.
 ///
 /// .. doctest::
 ///
@@ -106,7 +108,9 @@ pub fn py_group_coeff_means(
 /// mapped: a lone hopping term ``b†_i b_j`` is not Hermitian, so it has to share a group with its
 /// adjoint. If the operator tracks no groups, this returns ``None``.
 ///
-/// An empty group counts as Hermitian, because the zero operator is.
+/// The group indices must be contiguous (see
+/// :attr:`~qiskit_bosons.operators.BosonOperator.groups`). Should an index nevertheless be carried
+/// by no term, its empty group counts as Hermitian, because the zero operator is.
 ///
 /// .. note::
 ///    This is *not* implied by (nor does it imply) :func:`.groups_have_uniform_coeffs`. Uniform
@@ -163,7 +167,8 @@ pub fn py_groups_are_hermitian(
 /// form, since a conjugate pair with complex coefficients has equal magnitudes but unequal
 /// coefficients. If the operator tracks no groups, this returns ``None``.
 ///
-/// An empty or single-term group is trivially uniform.
+/// A single-term group is trivially uniform, and so is an empty one, should an index be carried by
+/// no term despite the group indices having to be contiguous.
 ///
 /// .. note::
 ///    This is *not* a weaker form of :func:`.groups_are_hermitian`: neither implies the other.
