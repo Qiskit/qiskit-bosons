@@ -74,6 +74,17 @@ their groups:
 expected one group index per term, but got 2 for 7 terms
 ```
 
+The indices themselves must form the contiguous range `0, 1, ..., num_groups() - 1`, with every
+index up to the largest one carried by at least one term. Everything that consumes a grouping counts
+its groups with [`num_groups()`](../stubs/qiskit_bosons.operators.BosonOperator.html.md#qiskit_bosons.operators.BosonOperator.num_groups), which is the largest
+index plus one, so an index that no term carries is an empty group to them. Such a group has an
+entry of its own in every per-group result, and needs one in the `weights` that you pass to
+[`BosonicQDrift`](../stubs/qiskit_bosons.circuit.library.synthesis.BosonicQDrift.html.md#qiskit_bosons.circuit.library.synthesis.BosonicQDrift). This is not checked yet, so keep
+the indices contiguous yourself: give each new group the next free index, as the example above does
+by giving the on-site group the index `len(bonds)`, and number the groups again when you drop
+some of them, as
+[`filter_diagonal_terms()`](../stubs/qiskit_bosons.operators.terms.filter_diagonal_terms.html.md#qiskit_bosons.operators.terms.filter_diagonal_terms) does.
+
 ## Check what the consumer relies on
 
 Three functions in [`qiskit_bosons.operators.terms`](../pydoc/qiskit_bosons.operators.terms.html.md#module-qiskit_bosons.operators.terms) answer one narrow question each

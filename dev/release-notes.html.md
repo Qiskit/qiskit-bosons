@@ -119,6 +119,18 @@
   accept `op / x` and `op /= x` on values annotated as [`OperatorTrait`](stubs/qiskit_bosons.operators.OperatorTrait.html.md#qiskit_bosons.operators.OperatorTrait), and the
   concrete operator classes now conform to the protocol.
 
+- [`BosonicLieTrotter`](stubs/qiskit_bosons.circuit.library.synthesis.BosonicLieTrotter.html.md#qiskit_bosons.circuit.library.synthesis.BosonicLieTrotter) and
+  [`BosonicSuzukiTrotter`](stubs/qiskit_bosons.circuit.library.synthesis.BosonicSuzukiTrotter.html.md#qiskit_bosons.circuit.library.synthesis.BosonicSuzukiTrotter) no longer produce a
+  circuit that cannot be lowered to qubits when a factor of the evolved operator acts on no mode.
+  This is the case for a constant term, which normal ordering produces (for example from
+  $b b^\dagger = b^\dagger b + 1$), whether it forms a group of its own or the operator is
+  split term by term. Each factor was emitted as an [`Evolution`](stubs/qiskit_bosons.circuit.library.Evolution.html.md#qiskit_bosons.circuit.library.Evolution)
+  gate on the modes it acts on, so such a factor became a gate on no modes, and the boson-to-qubit
+  synthesis failed with `KeyError: 'pop from an empty set'`. The exponential $e^{-i t c}$
+  of a constant $c$ is a global phase, which is now added to the phase of the synthesized
+  circuit. A constant with a complex coefficient, whose evolution is not unitary, raises a
+  `ValueError`.
+
 <a id="release-notes-upcoming-release-main-other-notes"></a>
 
 ### Other Notes

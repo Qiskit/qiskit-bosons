@@ -486,6 +486,19 @@ gate is broken down, not what it is.</p></li>
 accept <code class="docutils literal notranslate"><span class="pre">op</span> <span class="pre">/</span> <span class="pre">x</span></code> and <code class="docutils literal notranslate"><span class="pre">op</span> <span class="pre">/=</span> <span class="pre">x</span></code> on values annotated as <a class="reference internal" href="stubs/qiskit_bosons.operators.OperatorTrait.html#qiskit_bosons.operators.OperatorTrait" title="qiskit_bosons.operators.OperatorTrait"><code class="xref py py-class docutils literal notranslate"><span class="pre">OperatorTrait</span></code></a>, and the
 concrete operator classes now conform to the protocol.</p></li>
 </ul>
+<ul class="simple">
+<li><p><a class="reference internal" href="stubs/qiskit_bosons.circuit.library.synthesis.BosonicLieTrotter.html#qiskit_bosons.circuit.library.synthesis.BosonicLieTrotter" title="qiskit_bosons.circuit.library.synthesis.BosonicLieTrotter"><code class="xref py py-class docutils literal notranslate"><span class="pre">BosonicLieTrotter</span></code></a> and
+<a class="reference internal" href="stubs/qiskit_bosons.circuit.library.synthesis.BosonicSuzukiTrotter.html#qiskit_bosons.circuit.library.synthesis.BosonicSuzukiTrotter" title="qiskit_bosons.circuit.library.synthesis.BosonicSuzukiTrotter"><code class="xref py py-class docutils literal notranslate"><span class="pre">BosonicSuzukiTrotter</span></code></a> no longer produce a
+circuit that cannot be lowered to qubits when a factor of the evolved operator acts on no mode.
+This is the case for a constant term, which normal ordering produces (for example from
+<span class="math">\(b b^\dagger = b^\dagger b + 1\)</span>), whether it forms a group of its own or the operator is
+split term by term. Each factor was emitted as an <a class="reference internal" href="stubs/qiskit_bosons.circuit.library.Evolution.html#qiskit_bosons.circuit.library.Evolution" title="qiskit_bosons.circuit.library.Evolution"><code class="xref py py-class docutils literal notranslate"><span class="pre">Evolution</span></code></a>
+gate on the modes it acts on, so such a factor became a gate on no modes, and the boson-to-qubit
+synthesis failed with <code class="docutils literal notranslate"><span class="pre">KeyError:</span> <span class="pre">'pop</span> <span class="pre">from</span> <span class="pre">an</span> <span class="pre">empty</span> <span class="pre">set'</span></code>. The exponential <span class="math">\(e^{-i t c}\)</span>
+of a constant <span class="math">\(c\)</span> is a global phase, which is now added to the phase of the synthesized
+circuit. A constant with a complex coefficient, whose evolution is not unitary, raises a
+<code class="docutils literal notranslate"><span class="pre">ValueError</span></code>.</p></li>
+</ul>
 </section>
 <section id="other-notes">
 <span id="release-notes-upcoming-release-main-other-notes"></span><h3>Other Notes<a class="headerlink" href="#other-notes" title="Link to this heading">¶</a></h3>
