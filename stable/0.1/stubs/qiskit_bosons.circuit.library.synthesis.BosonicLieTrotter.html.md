@@ -81,6 +81,10 @@ See the class documentation for the formula this implements.
   **gate** ([*Evolution*](qiskit_bosons.circuit.library.Evolution.html.md#qiskit_bosons.circuit.library.Evolution)) – the gate to synthesize.
 * **Returns:**
   A [`BosonicCircuit`](qiskit_bosons.circuit.BosonicCircuit.html.md#qiskit_bosons.circuit.BosonicCircuit) holding one narrowed [`Evolution`](qiskit_bosons.circuit.library.Evolution.html.md#qiskit_bosons.circuit.library.Evolution) gate per factor of
-  the formula. A factor may appear more than once, at different evolution times.
+  the formula. A factor may appear more than once, at different evolution times. A factor
+  acting on no mode contributes to the circuit’s global phase instead.
+* **Raises:**
+  [**ValueError**](https://docs.python.org/3/builtins/exceptions.html#ValueError) – if a factor acting on no mode has a complex coefficient, since its evolution
+      is then not unitary.
 * **Return type:**
   [BosonicCircuit](qiskit_bosons.circuit.BosonicCircuit.html.md#qiskit_bosons.circuit.BosonicCircuit)

@@ -370,6 +370,25 @@
         <article role="main" id="furo-main-content">
           <section id="release-notes">
 <span id="id1"></span><h1>Release Notes<a class="headerlink" href="#release-notes" title="Link to this heading">¶</a></h1>
+<section id="upcoming-release-stable-0-1">
+<span id="release-notes-upcoming-release-stable-0-1"></span><h2>Upcoming release (<code class="docutils literal notranslate"><span class="pre">stable/0.1</span></code>)<a class="headerlink" href="#upcoming-release-stable-0-1" title="Link to this heading">¶</a></h2>
+<section id="bug-fixes">
+<span id="release-notes-upcoming-release-stable-0-1-bug-fixes"></span><h3>Bug Fixes<a class="headerlink" href="#bug-fixes" title="Link to this heading">¶</a></h3>
+<ul class="simple">
+<li><p><a class="reference internal" href="stubs/qiskit_bosons.circuit.library.synthesis.BosonicLieTrotter.html#qiskit_bosons.circuit.library.synthesis.BosonicLieTrotter" title="qiskit_bosons.circuit.library.synthesis.BosonicLieTrotter"><code class="xref py py-class docutils literal notranslate"><span class="pre">BosonicLieTrotter</span></code></a> and
+<a class="reference internal" href="stubs/qiskit_bosons.circuit.library.synthesis.BosonicSuzukiTrotter.html#qiskit_bosons.circuit.library.synthesis.BosonicSuzukiTrotter" title="qiskit_bosons.circuit.library.synthesis.BosonicSuzukiTrotter"><code class="xref py py-class docutils literal notranslate"><span class="pre">BosonicSuzukiTrotter</span></code></a> no longer produce a
+circuit that cannot be lowered to qubits when a factor of the evolved operator acts on no mode.
+This is the case for a constant term, which normal ordering produces (for example from
+<span class="math">\(b b^\dagger = b^\dagger b + 1\)</span>), whether it forms a group of its own or the operator is
+split term by term. Each factor was emitted as an <a class="reference internal" href="stubs/qiskit_bosons.circuit.library.Evolution.html#qiskit_bosons.circuit.library.Evolution" title="qiskit_bosons.circuit.library.Evolution"><code class="xref py py-class docutils literal notranslate"><span class="pre">Evolution</span></code></a>
+gate on the modes it acts on, so such a factor became a gate on no modes, and the boson-to-qubit
+synthesis failed with <code class="docutils literal notranslate"><span class="pre">KeyError:</span> <span class="pre">'pop</span> <span class="pre">from</span> <span class="pre">an</span> <span class="pre">empty</span> <span class="pre">set'</span></code>. The exponential <span class="math">\(e^{-i t c}\)</span>
+of a constant <span class="math">\(c\)</span> is a global phase, which is now added to the phase of the synthesized
+circuit. A constant with a complex coefficient, whose evolution is not unitary, raises a
+<code class="docutils literal notranslate"><span class="pre">ValueError</span></code>.</p></li>
+</ul>
+</section>
+</section>
 <section id="release-notes-0-1-0">
 <span id="id2"></span><h2>0.1.0<a class="headerlink" href="#release-notes-0-1-0" title="Link to this heading">¶</a></h2>
 <section id="prelude">
@@ -447,8 +466,8 @@ points go stale). <code class="docutils literal notranslate"><span class="pre">m
 </li>
 </ul>
 </section>
-<section id="bug-fixes">
-<span id="release-notes-0-1-0-bug-fixes"></span><h3>Bug Fixes<a class="headerlink" href="#bug-fixes" title="Link to this heading">¶</a></h3>
+<section id="release-notes-0-1-0-bug-fixes">
+<span id="id3"></span><h3>Bug Fixes<a class="headerlink" href="#release-notes-0-1-0-bug-fixes" title="Link to this heading">¶</a></h3>
 <ul class="simple">
 <li><p>Two <a class="reference internal" href="stubs/qiskit_bosons.circuit.library.Evolution.html#qiskit_bosons.circuit.library.Evolution" title="qiskit_bosons.circuit.library.Evolution"><code class="xref py py-class docutils literal notranslate"><span class="pre">Evolution</span></code></a> gates for the same time on as many modes
 no longer compare equal when their operators differ. The gate used Qiskit’s equality of
@@ -480,7 +499,7 @@ Previous source distributions lacked them and could not be built.</p></li>
 <section id="a1">
 <span id="release-notes-0-1-0a1"></span><h2>0.1.0a1<a class="headerlink" href="#a1" title="Link to this heading">¶</a></h2>
 <section id="release-notes-0-1-0a1-prelude">
-<span id="id3"></span><h3>Prelude<a class="headerlink" href="#release-notes-0-1-0a1-prelude" title="Link to this heading">¶</a></h3>
+<span id="id4"></span><h3>Prelude<a class="headerlink" href="#release-notes-0-1-0a1-prelude" title="Link to this heading">¶</a></h3>
 <p>This is the first release of Qiskit Bosons, an extension of Qiskit with tools for bosonic
 systems.  It provides a bosonic operator data structure, a framework and library for encoding
 those operators into qubits (mappers), and a framework and library for bosonic circuits that a
@@ -541,12 +560,16 @@ through first-party Python bindings.</p>
           <div class="toc-tree">
             <ul>
 <li><a class="reference internal" href="#">Release Notes</a><ul>
+<li><a class="reference internal" href="#upcoming-release-stable-0-1">Upcoming release (<code class="docutils literal notranslate"><span class="pre">stable/0.1</span></code>)</a><ul>
+<li><a class="reference internal" href="#bug-fixes">Bug Fixes</a></li>
+</ul>
+</li>
 <li><a class="reference internal" href="#release-notes-0-1-0">0.1.0</a><ul>
 <li><a class="reference internal" href="#prelude">Prelude</a></li>
 <li><a class="reference internal" href="#python-api-features">Python API Features</a></li>
 <li><a class="reference internal" href="#python-api-upgrade-notes">Python API Upgrade Notes</a></li>
 <li><a class="reference internal" href="#build-system-changes">Build System Changes</a></li>
-<li><a class="reference internal" href="#bug-fixes">Bug Fixes</a></li>
+<li><a class="reference internal" href="#release-notes-0-1-0-bug-fixes">Bug Fixes</a></li>
 <li><a class="reference internal" href="#other-notes">Other Notes</a></li>
 </ul>
 </li>

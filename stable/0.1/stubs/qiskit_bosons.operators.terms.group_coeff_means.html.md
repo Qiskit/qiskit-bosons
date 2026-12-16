@@ -18,7 +18,9 @@ only for it to be aggregated back down to one value per group, whereas this retu
 `num_groups()` reduced values.
 
 #### NOTE
-A group index that no term carries weighs `0.0`, which keeps it out of the sample.
+The group indices must be contiguous (see
+[`groups`](qiskit_bosons.operators.BosonOperator.html.md#qiskit_bosons.operators.BosonOperator.groups)). Should an index nevertheless be
+carried by no term, it weighs `0.0`, which keeps it out of the sample.
 
 ```pycon
 >>> from qiskit_bosons.operators import BosonOperator

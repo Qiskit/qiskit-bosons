@@ -12,6 +12,10 @@ Bases: [`Protocol`](https://docs.python.org/3/library/typing.html#typing.Protoco
 
 Returns the groups indices.
 
+The indices must form the contiguous range `0, 1, ..., num_groups() - 1`: every index up
+to the largest one must be carried by at least one term. This is not checked yet. See
+[`BosonOperator.groups`](qiskit_bosons.operators.BosonOperator.html.md#qiskit_bosons.operators.BosonOperator.groups) for why it matters.
+
 ### Methods
 
 #### adjoint()
@@ -122,6 +126,9 @@ A specific implementation of this method may take additional arguments.
 #### num_groups()
 
 Returns the number of groups.
+
+This is the largest group index plus 1, or `None` if the operator tracks no groups. Since
+the group indices must be contiguous, it is also the number of distinct indices.
 
 * **Return type:**
   [int](https://docs.python.org/3/builtins/functions.html#int) | None

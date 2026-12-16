@@ -379,7 +379,9 @@ samples whole groups, since only a Hermitian group has a unitary time evolution.
 what Qiskit’s <a class="reference external" href="https://quantum.cloud.ibm.com/docs/api/qiskit/qiskit.circuit.library.PauliEvolutionGate" title="(in Qiskit v2.6)"><code class="xref py py-class docutils literal notranslate"><span class="pre">PauliEvolutionGate</span></code></a> requires of each group once
 mapped: a lone hopping term <code class="docutils literal notranslate"><span class="pre">b†_i</span> <span class="pre">b_j</span></code> is not Hermitian, so it has to share a group with its
 adjoint. If the operator tracks no groups, this returns <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
-<p>An empty group counts as Hermitian, because the zero operator is.</p>
+<p>The group indices must be contiguous (see
+<a class="reference internal" href="qiskit_bosons.operators.BosonOperator.html#qiskit_bosons.operators.BosonOperator.groups" title="qiskit_bosons.operators.BosonOperator.groups"><code class="xref py py-attr docutils literal notranslate"><span class="pre">groups</span></code></a>). Should an index nevertheless be carried
+by no term, its empty group counts as Hermitian, because the zero operator is.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p>This is <em>not</em> implied by (nor does it imply) <a class="reference internal" href="qiskit_bosons.operators.terms.groups_have_uniform_coeffs.html#qiskit_bosons.operators.terms.groups_have_uniform_coeffs" title="qiskit_bosons.operators.terms.groups_have_uniform_coeffs"><code class="xref py py-func docutils literal notranslate"><span class="pre">groups_have_uniform_coeffs()</span></code></a>. Uniform
