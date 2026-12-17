@@ -68,8 +68,17 @@ pub enum MultisetSpecError {
     BitCountMismatch { expected: usize, got: usize },
     #[error("expected {expected} labels, one per slot, but got {got}")]
     SlotCountMismatch { expected: usize, got: usize },
-    #[error("mapping under the symmetrized variant is not supported yet")]
-    SymmetrizedNotSupported,
+    #[error(
+        "the symmetrized variant maps only operators that conserve the boson number; the sorted \
+         variant also maps number-changing ones"
+    )]
+    NotNumberConserving,
+    #[error(
+        "the symmetrized variant maps only operators in normal order, with every creation operator \
+         to the left of every annihilation operator; bring the operator into that form with \
+         normal_ordered() first"
+    )]
+    NotNormalOrdered,
 }
 
 /// How the labels of a Fock state are arranged on the slots.
