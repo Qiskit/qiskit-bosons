@@ -1,0 +1,6 @@
+﻿multiset\_encoding
+==================
+
+.. currentmodule:: qiskit_bosons.mappers.library
+
+.. autofunction:: multiset_encoding
