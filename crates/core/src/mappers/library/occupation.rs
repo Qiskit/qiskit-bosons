@@ -91,9 +91,11 @@
 //! is the form behind the `O(d)` gate scaling of the unary code.
 
 use crate::mappers::levels::encoding::LevelEncoding;
-use crate::mappers::levels::matrix::{EncodedTerm, MatrixElement, encode_matrix_element};
+use crate::mappers::levels::matrix::{
+    EncodedTerm, MatrixElement, compose_disjoint, encode_matrix_element, encoded_sum,
+};
 use crate::mappers::levels::spec::{LevelSpec, LevelSpecError, ModeLayout};
-use crate::mappers::qk_obs::{QkComplex64, ffi_backend as ffi, map_operator, pauli_sum, qk_coeff};
+use crate::mappers::qk_obs::{ffi_backend as ffi, map_operator, qk_coeff};
 use crate::operators::OperatorTrait;
 use crate::operators::boson_operator::BosonOperator;
 use num_complex::Complex64;
@@ -248,38 +250,14 @@ fn map_term(
                 element.value,
                 encoding.drops_idle_projectors(),
             );
-            for (bits, coeff) in &encoded {
-                for (acc_bits, acc_coeff) in &acc {
-                    let mut merged = acc_bits.clone();
-                    merged.extend_from_slice(bits);
-                    next.push((merged, acc_coeff * coeff));
-                }
-            }
+            next.extend(compose_disjoint(&acc, &encoded));
         }
         acc = next;
     }
 
-    // Emit the accumulated strings as one multi-term observable. `SparseObservable` requires each
-    // term's indices to be sorted ascending; modes were visited in ascending order and qubits within
-    // a mode likewise, so the list is already sorted. Sort defensively anyway -- an unsorted index
-    // list is rejected by `qk_obs_new` at runtime, which would be a much harder failure to diagnose
-    // than a redundant sort.
-    let mut coeffs: Vec<QkComplex64> = Vec::with_capacity(acc.len());
-    let mut bit_terms: Vec<ffi::QkBitTerm> = Vec::new();
-    let mut indices: Vec<u32> = Vec::new();
-    let mut boundaries: Vec<usize> = vec![0];
-    for (mut bits, coeff) in acc {
-        if coeff == Complex64::new(0.0, 0.0) {
-            continue;
-        }
-        bits.sort_by_key(|(qubit, _)| *qubit);
-        coeffs.push(qk_coeff(coeff));
-        bit_terms.extend(bits.iter().map(|(_, bit_term)| *bit_term));
-        indices.extend(bits.iter().map(|(qubit, _)| *qubit));
-        boundaries.push(bit_terms.len());
-    }
-
-    pauli_sum(num_qubits, &coeffs, &bit_terms, &indices, &boundaries)
+    // Emit the accumulated strings as one multi-term observable. Modes were visited in ascending
+    // order and qubits within a mode likewise, so each term's indices are already sorted.
+    encoded_sum(num_qubits, acc)
 }
 
 #[cfg(test)]
