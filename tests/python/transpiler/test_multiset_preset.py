@@ -183,6 +183,48 @@ class TestInitializeModes(unittest.TestCase):
             pass_manager.run(circuit)
 
 
+class TestRecursivePreparation(unittest.TestCase):
+    """The count-register recursion, with the ancillas that the layout reserves."""
+
+    @staticmethod
+    def run_with(occupation, max_total, num_ancillas, method="auto"):
+        spec = MultisetSpec(max_total, "symmetrized")
+        circuit = BosonicCircuit(len(occupation))
+        circuit.append(InitializeModes(occupation), circuit.modes)
+        pass_manager = generate_preset_multiset_pass_manager(spec, num_ancillas=num_ancillas)
+        pass_manager.qubit = PassManager()
+        pass_manager.synthesis = B2QSynthesis(
+            {"InitializeModes": MultisetInitializeModesSynthesis(spec, method=method)}
+        )
+        return pass_manager.run(circuit)
+
+    def test_every_state_with_clean_ancillas(self):
+        for max_total in (2, 3):
+            # the bound of the docs: at most p - 1 suffix registers, and the flag
+            num_ancillas = (max_total - 1) * max_total.bit_length() + 1
+            for state in fock_states(NUM_SITES, max_total):
+                lowered = self.run_with(list(state), max_total, num_ancillas)
+                self.assertNotIn("state_preparation", lowered.count_ops())
+                got = Statevector(lowered).data
+                want = encoded(state, "symmetrized", max_total)
+                # the ancillas are the highest qubits, so a clean state has nothing beyond the slots
+                np.testing.assert_allclose(got[: len(want)], want, atol=1e-10, err_msg=str(state))
+                np.testing.assert_allclose(got[len(want) :], 0, atol=1e-10, err_msg=str(state))
+
+    def test_auto_falls_back_without_ancillas(self):
+        lowered = self.run_with(OCCUPATION, MAX_TOTAL, 0)
+        self.assertIn("state_preparation", lowered.count_ops())
+
+    def test_recursion_without_enough_ancillas(self):
+        # two distinct labels and no empty slot: one suffix register of one qubit, and the flag
+        with pytest.raises(ValueError, match="needs 2 ancillas, but the register has 1"):
+            self.run_with(OCCUPATION, MAX_TOTAL, 1, method="recursion")
+
+    def test_unknown_method(self):
+        with pytest.raises(ValueError, match="unknown method"):
+            MultisetInitializeModesSynthesis(MultisetSpec(MAX_TOTAL, "symmetrized"), method="dicke")
+
+
 class TestEvolution(unittest.TestCase):
     """End to end: the lowered circuit against the exact evolution of its bosonic factors."""
 

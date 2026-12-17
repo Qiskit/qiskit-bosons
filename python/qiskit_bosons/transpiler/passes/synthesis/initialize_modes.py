@@ -19,13 +19,17 @@ from collections.abc import Iterator
 from typing import cast
 
 import numpy as np
+from qiskit.circuit import QuantumCircuit
 from qiskit.circuit.library import StatePreparation, XGate
+from qiskit.converters import circuit_to_dag
 from qiskit.dagcircuit import DAGCircuit, DAGOpNode
 
 from qiskit_bosons.mappers import LevelSpec, MultisetSpec, MultisetVariant
 
 from ... import B2QLayout
 from ..utils import map_node_single_register
+from . import _multiset_circuits as mc
+from ._multiset_state_preparation import prepare_symmetric_state, symmetric_state_ancillas
 
 
 class OccupationInitializeModesSynthesis:
@@ -137,12 +141,23 @@ class MultisetInitializeModesSynthesis:
       :class:`~qiskit.circuit.library.XGate` on the qubits that bitstring sets.
     - Under :attr:`.MultisetVariant.SYMMETRIZED` a Fock state is the symmetric superposition of all
       distinct orderings of its labels, the empty ones included. Unless all slots hold the same label
-      (the vacuum, or all :math:`p` bosons in one mode), which is again a single bitstring, this
-      plugin prepares that superposition **exactly**, with one Qiskit
-      :class:`~qiskit.circuit.library.StatePreparation` on all qubits of the slots. Synthesizing
-      that gate costs a number of ``CX`` gates exponential in the number of qubits (about 4,000 at
-      12 qubits, 65,000 at 16), so it is limited to :attr:`max_qubits` qubits. It is meant as a
-      reference for small registers; a scalable preparation is not part of the library yet.
+      (the vacuum, or all :math:`p` bosons in one mode), which is again a single bitstring, the
+      plugin prepares that superposition in one of two exact ways, chosen by :attr:`method`:
+
+      - ``"recursion"`` prepares the slots one after the other, each with the distribution of the
+        labels that remain, as for a qudit Dicke state. The remaining counts are kept in ancilla
+        registers as suffix sums, so each slot needs one rotation per distinct label, uniformly
+        controlled on two count registers (:math:`O(p^2)` values). The ancillas are the ones the
+        layout reserves after the slots (see :class:`.MultisetB2QLayout`), at most
+        :math:`(p - 1) \lceil \log_2(p + 1) \rceil + 1` of them, and they end in zero.
+      - ``"state_preparation"`` uses one Qiskit :class:`~qiskit.circuit.library.StatePreparation`
+        on all qubits of the slots and needs no ancilla. Synthesizing that gate costs a number of
+        ``CX`` gates exponential in the number of qubits (about 4,000 at 12 qubits, 65,000 at 16),
+        so it is limited to :attr:`max_qubits` qubits. It serves as a reference for small
+        registers.
+
+      The default, ``"auto"``, uses the recursion when the register has enough ancillas, and the
+      ``StatePreparation`` otherwise.
 
     .. warning::
        This plugin makes the following assumptions, none of which it verifies:
@@ -156,7 +171,7 @@ class MultisetInitializeModesSynthesis:
          preset builds all three from one spec.
     """
 
-    def __init__(self, spec: MultisetSpec, *, max_qubits: int = 12) -> None:
+    def __init__(self, spec: MultisetSpec, *, max_qubits: int = 12, method: str = "auto") -> None:
         """Initializing this plugin can be done with the arguments listed below.
 
         Args:
@@ -165,12 +180,26 @@ class MultisetInitializeModesSynthesis:
             max_qubits: the largest number of slot qubits on which a symmetrized state is prepared
                 with an exact :class:`~qiskit.circuit.library.StatePreparation`. It has no effect
                 under the sorted variant.
+            method: how a symmetrized state is prepared: ``"recursion"``,
+                ``"state_preparation"`` or ``"auto"``. It has no effect under the sorted variant.
+
+        Raises:
+            ValueError: if ``method`` is not one of the names above.
         """
+        if method not in ("auto", "recursion", "state_preparation"):
+            raise ValueError(
+                f"unknown method {method!r}; use 'auto', 'recursion' or 'state_preparation'"
+            )
+
         self.spec = spec
         """The :class:`.MultisetSpec` placing the bosons of a register onto slots."""
 
         self.max_qubits = max_qubits
         """The largest number of slot qubits on which a symmetrized state is prepared exactly."""
+
+        self.method = method
+        """How a symmetrized state is prepared: ``"recursion"``, ``"state_preparation"`` or
+        ``"auto"``."""
 
     def run(self, in_node: DAGOpNode, out_dag: DAGCircuit, *, b2q_layout: B2QLayout) -> None:
         """Runs this transpilation plugin.
@@ -191,7 +220,8 @@ class MultisetInitializeModesSynthesis:
                 multiple :type:`~qiskit_bosons.circuit.BosonicRegister` instances.
             ValueError: if the gate declares more bosons than :attr:`spec` keeps, if the register
                 has a different number of modes than :attr:`spec` covers or fewer qubits than it
-                needs, or if a symmetrized state needs more than :attr:`max_qubits` qubits.
+                needs, if the recursion needs more ancillas than the register has, or if the
+                ``StatePreparation`` needs more than :attr:`max_qubits` qubits.
         """
         breg_indices, qreg = map_node_single_register(in_node, b2q_layout)
         num_modes = next(len(breg) for breg in b2q_layout if in_node.qargs[0] in breg)
@@ -226,11 +256,23 @@ class MultisetInitializeModesSynthesis:
                         out_dag.apply_operation_back(XGate(), (qreg[slot * spec.slot_width + bit],))
             return
 
+        counts = [(0, num_empty), *((mode + 1, count) for mode, count in enumerate(occupations))]
+        needed = symmetric_state_ancillas(counts)
+        available = len(qreg) - width
+        if self.method == "recursion" or (self.method == "auto" and available >= needed):
+            slots = mc.slot_registers(spec.max_total, spec.slot_width)
+            circuit = QuantumCircuit(len(qreg))
+            prepare_symmetric_state(circuit, slots, counts, list(range(width, len(qreg))))
+            out_dag.compose(circuit_to_dag(circuit), qubits=list(qreg))
+            return
+
         if width > self.max_qubits:
             raise ValueError(
                 f"the symmetrized state needs a StatePreparation on {width} qubits, more than "
                 f"max_qubits={self.max_qubits}. Its synthesis costs a number of gates exponential "
-                "in the number of qubits; raise max_qubits to accept that cost."
+                f"in the number of qubits; raise max_qubits to accept that cost, or reserve "
+                f"{needed} ancillas (the num_ancillas argument of MultisetB2QLayout or of the "
+                "preset) for the recursive preparation."
             )
         state = _symmetrized_state(occupations, num_empty, spec.slot_width)
         out_dag.apply_operation_back(StatePreparation(state), tuple(qreg[:width]))
