@@ -17,6 +17,7 @@ More guides
    operators
    grouping
    mappers
+   multiset_encoding
    circuit
    mode_rotation
    transpilation

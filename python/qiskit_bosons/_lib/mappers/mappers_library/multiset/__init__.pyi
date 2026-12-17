@@ -106,7 +106,8 @@ def multiset_encoding(op: boson_operator.BosonOperator, spec: mappers_multiset.M
     states is manageable, and for checking circuits that act on the sorted register directly.
     Trotterizing its output does not scale to large registers. For number-conserving operators, the
     symmetrized variant below maps every term to a number of terms that does not depend on
-    :math:`N`.
+    :math:`N`. The guide :ref:`multiset_encoding_explanation` compares how the cost grows with that
+    of the occupation encodings.
     
     Under :attr:`.MultisetVariant.SYMMETRIZED`, the slots are particles in first quantization (see
     the variant for the details). On the symmetric subspace, a term in normal order that conserves

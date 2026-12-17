@@ -1,0 +1,21 @@
+---
+features:
+  - |
+    Added the multiset encoding, which truncates the *total* boson number of a register rather
+    than every mode on its own. A Fock state with at most :math:`p` bosons is stored in :math:`p`
+    slots, each holding the label of the mode of one boson, so a register of :math:`N` modes takes
+    :math:`p \lceil \log_2(N + 1) \rceil` qubits. That is logarithmic in :math:`N`, which pays off
+    for many modes and few bosons.
+
+    - :class:`~qiskit_bosons.mappers.MultisetSpec` and
+      :class:`~qiskit_bosons.mappers.MultisetVariant` describe the encoding. The sorted variant
+      stores one bitstring per state and supports any operator. The symmetrized variant stores the
+      symmetric superposition of all orderings and supports operators that conserve the boson
+      number, with a number of mapped terms that does not grow with :math:`N`.
+    - :func:`~qiskit_bosons.mappers.library.multiset_encoding` maps a
+      :class:`~qiskit_bosons.operators.BosonOperator` to qubits under either variant.
+    - :func:`~qiskit_bosons.transpiler.presets.generate_preset_multiset_pass_manager` transpiles a
+      bosonic circuit under the encoding.
+
+    The encoding saves qubits but costs more gates than the occupation encodings. The guide
+    :ref:`multiset_encoding_explanation` explains when it pays off and how to use it.

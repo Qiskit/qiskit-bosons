@@ -625,6 +625,8 @@ Next steps
   compares the encodings against exact dynamics.
 - See :ref:`transpilation_explanation` for how the same :class:`~qiskit_bosons.mappers.LevelSpec` is
   applied to a bosonic circuit.
+- Read :ref:`multiset_encoding_explanation` for an encoding whose qubit count is logarithmic in the
+  number of modes, for registers of many modes and few bosons.
 - Read :ref:`operators_explanation` for how a :class:`~qiskit_bosons.operators.BosonOperator` stores
   and orders its terms, including the contraction rule behind the normal-ordering example above.
 - Read :ref:`mode_rotation_explanation` for the gate that moves bosons between modes, which is where
