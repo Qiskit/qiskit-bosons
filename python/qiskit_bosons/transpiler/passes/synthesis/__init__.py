@@ -52,7 +52,8 @@ There is one plugin per :class:`.BosonicGate` type. Each is handed the gate and 
 
 The builtin plugins are where the boson-to-qubit **encoding** and the **truncation** enter the
 pipeline: the plugins taking a ``mapper_fn`` do so through the mapper they wrap, and the
-``InitializeModes`` plugin through the :class:`.LevelSpec` it is given. This is the point of
+``InitializeModes`` plugins through the :class:`.LevelSpec` or :class:`.MultisetSpec` they are
+given. This is the point of
 deferring the encoding to transpile time: the bosonic circuit upstream of this stage is independent
 of both choices.
 
@@ -69,12 +70,15 @@ upon. These are the entry points of the ``qiskit_bosons.transpiler.synthesis`` g
    +---------------------------+--------------------+---------------------------------------------+
    | :class:`.InitializeModes` | ``Occupation``     | :class:`OccupationInitializeModesSynthesis` |
    +---------------------------+--------------------+---------------------------------------------+
+   | :class:`.InitializeModes` | ``Multiset``       | :class:`MultisetInitializeModesSynthesis`   |
+   +---------------------------+--------------------+---------------------------------------------+
 
 .. autosummary::
    :toctree: ../stubs/
    :class: sd-d-none
 
    MapperFnEvolutionSynthesis
+   MultisetInitializeModesSynthesis
    OccupationInitializeModesSynthesis
 
 
@@ -102,7 +106,7 @@ from .evolution import (
     group_wise,
     simplify,
 )
-from .initialize_modes import OccupationInitializeModesSynthesis
+from .initialize_modes import MultisetInitializeModesSynthesis, OccupationInitializeModesSynthesis
 from .plugin import B2QSynthesisPlugin, B2QSynthesisPluginManager
 
 __all__ = [
@@ -113,6 +117,7 @@ __all__ = [
     "MapperArgumentChangedWarning",
     "MapperFnEvolutionSynthesis",
     "MapperFunction",
+    "MultisetInitializeModesSynthesis",
     "OccupationInitializeModesSynthesis",
     "expand_projectors",
     "group_wise",

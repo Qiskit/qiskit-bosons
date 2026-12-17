@@ -133,6 +133,7 @@ dev = [
 [project.entry-points."qiskit_bosons.transpiler.synthesis"]
 "Evolution.MapperFn" = "qiskit_bosons.transpiler.passes.synthesis:MapperFnEvolutionSynthesis"
 "InitializeModes.Occupation" = "qiskit_bosons.transpiler.passes.synthesis:OccupationInitializeModesSynthesis"
+"InitializeModes.Multiset" = "qiskit_bosons.transpiler.passes.synthesis:MultisetInitializeModesSynthesis"
 
 [tool.maturin]
 module-name = "qiskit_bosons._lib"

@@ -13,9 +13,11 @@
 """Layout passes."""
 
 from .custom import CustomB2QLayout
+from .multiset import MultisetB2QLayout
 from .occupation import OccupationB2QLayout
 
 __all__ = [
     "CustomB2QLayout",
+    "MultisetB2QLayout",
     "OccupationB2QLayout",
 ]
