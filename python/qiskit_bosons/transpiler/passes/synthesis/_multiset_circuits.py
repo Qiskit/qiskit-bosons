@@ -13,7 +13,8 @@
 """Reversible circuit primitives on the slots of a multiset encoding.
 
 This module is private: its functions are the building blocks of the native multiset synthesis
-plugins and may change without notice.
+plugins and may change without notice. :func:`resolve_register` and :func:`slot_registers` are the
+bookkeeping that the plugins share.
 
 All functions append gates to a :class:`~qiskit.circuit.QuantumCircuit` whose qubits are addressed
 by integer indices. A *register* is a list of such indices, little-endian: ``register[0]`` holds
@@ -36,9 +37,20 @@ import contextlib
 import itertools
 from collections.abc import Callable, Iterable, Iterator, Sequence
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
 
 import numpy as np
 from qiskit.circuit import QuantumCircuit
+
+from ..utils import map_node_single_register
+
+if TYPE_CHECKING:
+    from qiskit.circuit import QuantumRegister
+    from qiskit.dagcircuit import DAGOpNode
+
+    from qiskit_bosons.mappers import MultisetSpec
+
+    from ... import B2QLayout
 
 Register = Sequence[int]
 """Qubit indices of a register, bit 0 first."""
@@ -48,6 +60,25 @@ Control = tuple[int, int]
 
 #: Walsh coefficients below this magnitude are dropped.
 WALSH_TOLERANCE = 1e-12
+
+
+def resolve_register(
+    spec: MultisetSpec, in_node: DAGOpNode, b2q_layout: B2QLayout
+) -> tuple[MultisetSpec, list[int], QuantumRegister]:
+    """Resolves ``spec`` for the register that ``in_node`` acts on, as the plugins need it.
+
+    Returns the spec resolved to the register's number of modes, the register indices of the
+    node's modes, and the qubit register, after checking that it holds the slots.
+    """
+    breg_indices, qreg = map_node_single_register(in_node, b2q_layout)
+    num_modes = next(len(breg) for breg in b2q_layout if in_node.qargs[0] in breg)
+    resolved = spec.resolve(num_modes)
+    if len(qreg) < resolved.total_width:
+        raise ValueError(
+            f"the qubit register has {len(qreg)} qubits, but the MultisetSpec needs "
+            f"{resolved.total_width}. The layout must be derived from the same spec."
+        )
+    return resolved, breg_indices, qreg
 
 
 def slot_registers(num_slots: int, width: int) -> list[list[int]]:

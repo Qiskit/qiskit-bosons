@@ -394,17 +394,18 @@ of the gate they act on:
    >>> manager = B2QSynthesisPluginManager()
    >>> for gate in manager.op_names():
    ...     print(gate, manager.method_names(gate))
-   Evolution ['MapperFn']
+   Evolution ['MapperFn', 'Multiset']
    InitializeModes ['Multiset', 'Occupation']
 
-The builtin methods are ``Evolution.MapperFn``, ``InitializeModes.Occupation`` and
-``InitializeModes.Multiset``. The first synthesizes an evolution from any mapper function, which is
-how a custom encoding is plugged in (see :ref:`mappers_explanation`). The other two prepare a Fock
-state under the occupation encodings of a :class:`.LevelSpec` and the multiset encoding of a
+``Evolution.MapperFn`` synthesizes an evolution from any mapper function, which is how a custom
+encoding is plugged in (see :ref:`mappers_explanation`). ``Evolution.Multiset`` builds the evolution
+under a multiset encoding from reversible circuits instead, without mapping the operator.
+``InitializeModes.Occupation`` and ``InitializeModes.Multiset`` prepare a Fock state under the
+occupation encodings of a :class:`.LevelSpec` and the multiset encoding of a
 :class:`.MultisetSpec`, respectively. The library ships no plugin for a :class:`.ModeRotation`
-gate. The preset breaks it down in bosonic space into :class:`.Evolution` gates first, which the
-first method then handles, but a plugin registered for ``ModeRotation`` can lower the gate directly
-instead; see :ref:`mode_rotation_explanation` and :ref:`mode_rotation_direct_explanation`. You can register a method by name through the ``config`` argument
+gate. The preset breaks it down in bosonic space into :class:`.Evolution` gates first, which an
+``Evolution`` method then handles, but a plugin registered for ``ModeRotation`` can lower the gate
+directly instead; see :ref:`mode_rotation_explanation` and :ref:`mode_rotation_direct_explanation`. You can register a method by name through the ``config`` argument
 of :class:`.B2QSynthesis`, or write a plugin object into :attr:`.B2QSynthesis.methods` directly, as
 the preceding examples do.
 

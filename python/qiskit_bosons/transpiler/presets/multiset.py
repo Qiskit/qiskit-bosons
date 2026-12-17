@@ -15,6 +15,7 @@
 from __future__ import annotations
 
 import functools
+from typing import Any
 
 from qiskit.passmanager import MultiStagePassManager
 from qiskit.transpiler import generate_preset_pass_manager
@@ -29,10 +30,15 @@ from ..passes import (
     B2QSynthesisConfig,
     MultisetB2QLayout,
 )
+from ..passes.synthesis.evolution_multiset import native_multiset_ancillas
 
 
 def generate_preset_multiset_pass_manager(
-    spec: MultisetSpec, *, num_ancillas: int = 0, **kwargs
+    spec: MultisetSpec,
+    *,
+    evolution_method: str = "MapperFn",
+    num_ancillas: int | None = None,
+    **kwargs,
 ) -> MultiStagePassManager:
     """Generates a preset transpiler pipeline for a multiset encoding, from a :class:`.MultisetSpec`.
 
@@ -56,6 +62,18 @@ def generate_preset_multiset_pass_manager(
       the truncation (see :func:`.multiset_encoding`), so the pipeline is an exact reference for
       small registers rather than a scalable route to a circuit.
 
+    The ``evolution_method`` names the plugin that synthesizes every :class:`.Evolution`:
+
+    - ``"MapperFn"`` (the default) maps the operator to Pauli terms with
+      :func:`.multiset_encoding` (see :class:`.MapperFnEvolutionSynthesis`).
+    - ``"Multiset"`` maps no operator to Pauli terms. :class:`.MultisetEvolutionSynthesis` builds
+      the evolution from reversible circuits on the slots, and the pipeline reserves the ancillas
+      that this plugin and the recursive state preparation of
+      :class:`.MultisetInitializeModesSynthesis` need. A group that this plugin does not support
+      raises an error that names ``Evolution.MapperFn`` as the remedy.
+    - Any other name selects the plugin registered as ``Evolution.<name>``, constructed with the
+      ``spec``.
+
     .. note::
        A spec that leaves the number of modes open serves circuits of any width, and the slot width
        follows from each register's number of modes. A spec that fixes it only supports registers
@@ -63,8 +81,12 @@ def generate_preset_multiset_pass_manager(
 
     Args:
         spec: the :class:`.MultisetSpec` with the cutoff of the total boson number and the variant.
+        evolution_method: the name of the ``Evolution`` synthesis plugin, ``"MapperFn"`` or
+            ``"Multiset"`` among the built-in ones.
         num_ancillas: the number of helper qubits that the layout reserves after the slots of every
-            register (see :class:`.MultisetB2QLayout`).
+            register (see :class:`.MultisetB2QLayout`). By default, with ``"Multiset"``, enough for
+            the state preparation and for every term that acts on up to three modes, and none
+            otherwise.
         kwargs: any additional keyword arguments are forwarded to
             :external:func:`~qiskit.transpiler.generate_preset_pass_manager` whose output is used
             for the ``qubit`` stage. Without any, that stage uses Qiskit's defaults.
@@ -74,10 +96,19 @@ def generate_preset_multiset_pass_manager(
     """
     optimization = BosonicPassManager(B2BSynthesis({"ModeRotation": "Clements"}))
 
+    if num_ancillas is None:
+        num_ancillas = (
+            native_multiset_ancillas(spec.max_total) if evolution_method == "Multiset" else 0
+        )
     layout = BosonicPassManager(MultisetB2QLayout(spec, num_ancillas=num_ancillas))
 
+    evolution: tuple[str, tuple[Any, ...]]
+    if evolution_method == "MapperFn":
+        evolution = ("MapperFn", (functools.partial(_map, spec=spec),))
+    else:
+        evolution = (evolution_method, (spec,))
     config: B2QSynthesisConfig = {
-        "Evolution": ("MapperFn", (functools.partial(_map, spec=spec),)),
+        "Evolution": evolution,
         "InitializeModes": ("Multiset", (spec,)),
     }
 
