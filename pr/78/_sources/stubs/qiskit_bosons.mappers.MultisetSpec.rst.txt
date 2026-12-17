@@ -1,0 +1,108 @@
+﻿MultisetSpec
+============
+
+.. currentmodule:: qiskit_bosons.mappers
+
+.. autoclass:: MultisetSpec
+   :show-inheritance:
+   :no-members:
+   :no-inherited-members:
+   :special-members:
+
+
+  
+  
+   .. rubric:: Attributes
+    
+   .. autoattribute:: max_total
+   .. autoattribute:: num_modes
+   .. autoattribute:: slot_width
+   .. autoattribute:: total_width
+   .. autoattribute:: variant
+  
+  
+  
+
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+
+
+  
+  
+   .. rubric:: Methods
+    
+   .. automethod:: bitstring_to_occupations
+   .. automethod:: occupations_to_bitstring
+   .. automethod:: resolve
+  
+  
+  
+  
+  
+  
+  

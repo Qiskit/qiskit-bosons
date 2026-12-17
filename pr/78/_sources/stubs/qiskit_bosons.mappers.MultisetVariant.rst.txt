@@ -1,0 +1,95 @@
+﻿MultisetVariant
+===============
+
+.. currentmodule:: qiskit_bosons.mappers
+
+.. autoclass:: MultisetVariant
+   :show-inheritance:
+   :no-members:
+   :no-inherited-members:
+   :special-members:
+
+
+  
+  
+   .. rubric:: Attributes
+    
+   .. autoattribute:: SORTED
+   .. autoattribute:: SYMMETRIZED
+  
+  
+  
+
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+
+
+  
+  
+   .. rubric:: Methods
+    
+   .. automethod:: from_name
+  
+  
+  
+  
+  
+  
+  

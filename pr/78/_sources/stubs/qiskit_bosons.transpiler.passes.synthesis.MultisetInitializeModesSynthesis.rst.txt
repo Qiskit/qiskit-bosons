@@ -1,0 +1,94 @@
+﻿MultisetInitializeModesSynthesis
+================================
+
+.. currentmodule:: qiskit_bosons.transpiler.passes.synthesis
+
+.. autoclass:: MultisetInitializeModesSynthesis
+   :show-inheritance:
+   :no-members:
+   :no-inherited-members:
+   :special-members:
+
+
+  
+  
+   .. rubric:: Attributes
+    
+   .. autoattribute:: spec
+   .. autoattribute:: max_qubits
+   .. autoattribute:: method
+  
+  
+  
+
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+
+
+  
+  
+   .. rubric:: Methods
+    
+   .. automethod:: run
+  
+  
+  
+  
+  
+  
+  
