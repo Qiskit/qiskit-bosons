@@ -3,8 +3,10 @@
 
 from . import levels
 from . import mappers_library
+from . import mappers_multiset
 __all__ = [
     "levels",
     "mappers_library",
+    "mappers_multiset",
 ]
 

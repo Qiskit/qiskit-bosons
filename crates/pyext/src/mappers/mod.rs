@@ -14,6 +14,7 @@ use pyo3::prelude::*;
 
 pub mod levels;
 pub mod library;
+pub mod multiset;
 
 #[pymodule]
 pub mod mappers {
@@ -22,4 +23,7 @@ pub mod mappers {
 
     #[pymodule_export]
     use super::library::mappers_library;
+
+    #[pymodule_export]
+    use super::multiset::mappers_multiset;
 }

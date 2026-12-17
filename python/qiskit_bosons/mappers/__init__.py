@@ -46,6 +46,21 @@ the same spec.
 
    LevelSpec
 
+Multiset specs
+==============
+
+A level spec truncates every mode on its own, so its qubit count grows linearly with the number of
+modes. A :class:`.MultisetSpec` truncates the *total* boson number instead and stores a Fock state as
+the multiset of its occupied modes: one slot per boson, each holding the label of a mode in
+logarithmically many qubits. That pays off for many modes and few bosons. The
+:class:`.MultisetVariant` decides how the labels of a state are arranged on the slots.
+
+.. autosummary::
+   :toctree: ../stubs/
+
+   MultisetSpec
+   MultisetVariant
+
 Generator-based mappers
 =======================
 
@@ -61,11 +76,14 @@ over whole operators.
 """
 
 from qiskit_bosons._lib.mappers.levels import LevelEncoding, LevelSpec
+from qiskit_bosons._lib.mappers.mappers_multiset import MultisetSpec, MultisetVariant
 
 from .boson_generators import map_boson_action_generators
 
 __all__ = [
     "LevelEncoding",
     "LevelSpec",
+    "MultisetSpec",
+    "MultisetVariant",
     "map_boson_action_generators",
 ]
