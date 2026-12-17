@@ -17,13 +17,14 @@ from __future__ import annotations
 import itertools
 import math
 from collections import defaultdict
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
+from typing import cast
 
 from qiskit.circuit import QuantumCircuit
 from qiskit.converters import circuit_to_dag
 from qiskit.dagcircuit import DAGCircuit, DAGOpNode
 
-from qiskit_bosons.mappers import MultisetSpec
+from qiskit_bosons.mappers import MultisetSpec, MultisetVariant
 from qiskit_bosons.operators import BosonOperator
 
 from ... import B2QLayout
@@ -44,11 +45,12 @@ def counter_width(max_total: int) -> int:
 def native_multiset_ancillas(max_total: int) -> int:
     """The ancillas that the native multiset plugins need for terms on up to three modes.
 
-    The recursive state preparation needs at most ``max_total - 1`` counters and a flag, and a
-    diagonal term one counter per mode it acts on.
+    The recursive state preparation needs at most ``max_total - 1`` counters and a flag, a
+    diagonal term one counter per mode it acts on, and a word with its adjoint under the sorted
+    variant one counter per mode, a room bit, a flag and a branch qubit.
     """
     width = counter_width(max_total)
-    return max((max_total - 1) * width + 1, 3 * width)
+    return max((max_total - 1) * width + 1, 3 * width + 3)
 
 
 def apply_word(word: Word, occupation: dict[int, int], max_total: int) -> tuple[float, dict] | None:
@@ -82,6 +84,16 @@ def word_shift(word: Word) -> dict[int, int]:
     for is_creation, mode in word:
         shift[mode] += 1 if is_creation else -1
     return {mode: delta for mode, delta in shift.items() if delta}
+
+
+def occupation_tuples(num_counters: int, max_total: int) -> Iterator[tuple[int, ...]]:
+    """Every tuple of occupations of ``num_counters`` modes with at most ``max_total`` bosons."""
+    if num_counters == 0:
+        yield ()
+        return
+    for first in range(max_total + 1):
+        for rest in occupation_tuples(num_counters - 1, max_total - first):
+            yield (first, *rest)
 
 
 def _groups(operator: BosonOperator) -> list[BosonOperator]:
@@ -138,6 +150,33 @@ class MultisetEvolutionSynthesis:
       that :math:`n_i` and :math:`n_i n_j` count mode :math:`i` once. For each set of modes, the
       plugin counts their occupations, applies the phase :math:`e^{-i t f(n)}` of the group's
       diagonal :math:`f` as a Walsh series over the counters, and uncounts them. This is exact.
+    - **A word and its adjoint**, :math:`c X + c^* X^\dagger` for a normal-ordered word :math:`X`
+      that changes some occupation, such as a hopping term or :math:`b^\dagger_j b^\dagger_l b_i`.
+
+      - Under :attr:`.MultisetVariant.SORTED`, a Fock state is one bitstring, and :math:`X` maps
+        it to at most one other, :math:`X \lvert m \rangle = \alpha(m) \lvert \tau(m) \rangle`.
+        Of the two words, the plugin takes for :math:`X` the one that does not lower the total
+        boson number. It flags the states :math:`\tau(m)` in a branch qubit, moves them back to
+        :math:`m` by removing and inserting labels in the sorted slots, rotates the branch qubit
+        by :math:`t \lvert c \rvert \alpha(m)` (loaded from the counters), and undoes the first
+        two steps.
+
+        That is exact if the links :math:`m \to \tau(m)` are disjoint pairs. A word that can act
+        twice within the truncation (a hopping term with :math:`p \geq 2`, for example) forms
+        chains of three or more states instead. The plugin then splits the links into two
+        classes by the parity :math:`\lfloor n_i / \lvert \delta_i \rvert \rfloor \bmod 2`, where
+        :math:`n_i` is the lower of the two occupations on the link of a mode :math:`i` whose
+        occupation the word changes by :math:`\delta_i`. It alternates along every chain, so each
+        class consists of disjoint pairs, and it is the same for :math:`X` and for
+        :math:`X^\dagger`, so the result does not depend on which of them the group holds first.
+        The class with even parity is applied first. The evolution becomes
+        the product of the two classes' evolutions, one step of a first-order product formula:
+        its error is of order :math:`t^2`, so over :math:`r` repetitions of an evolution of
+        total time :math:`T` it is of order :math:`T^2 / r` and vanishes as :math:`r` grows.
+      - Under :attr:`.MultisetVariant.SYMMETRIZED`, a one-body word :math:`b^\dagger_c b_a` acts on
+        every slot on its own, and the slot terms commute, so the evolution is exactly one
+        two-level rotation between the labels of :math:`a` and :math:`c` per slot. Words that
+        move two or more bosons are not supported.
 
     The operator must be in normal order, with every creation operator to the left of every
     annihilation operator; the plugin raises an error rather than reorder it. Bring it into that
@@ -152,7 +191,16 @@ class MultisetEvolutionSynthesis:
 
     The counters are ancillas that the layout reserves after the slots (see
     :class:`.MultisetB2QLayout`): :math:`\lceil \log_2(p + 1) \rceil` qubits per mode a term acts
-    on. They end in zero.
+    on. A word and its adjoint under the sorted variant need two more (a flag for the insertions
+    and the branch qubit), and one more if the word changes the total boson number by
+    :math:`\delta` and does not act on every mode of the register: a bit that records whether the
+    slot :math:`p - \lvert \delta \rvert` is empty, so whether a state has room for
+    :math:`\lvert \delta \rvert` more bosons. A word on every mode reads that from the counters. A
+    two-level rotation under the symmetrized variant needs one flag. All of them end in zero.
+
+    The angles of a rotation are loaded either as a Walsh series over the counters or by a lookup
+    over the occupations within the truncation, whichever is estimated to need fewer ``CX``
+    gates.
     """
 
     def __init__(self, spec: MultisetSpec) -> None:
@@ -187,6 +235,7 @@ class MultisetEvolutionSynthesis:
                 slots need, or if it has fewer ancillas than a group needs.
         """
         spec, breg_indices, qreg = mc.resolve_register(self.spec, in_node, b2q_layout)
+        num_modes = cast(int, spec.num_modes)
         operator = in_node.op.operator.relabel_modes(breg_indices)
         time = float(in_node.op.params[0])
 
@@ -197,11 +246,31 @@ class MultisetEvolutionSynthesis:
             terms = _normal_terms(group)
             if all(not word_shift(word) for word, _ in terms):
                 _diagonal(circuit, slots, ancillas, terms, time, spec.max_total)
-            else:
-                raise NotImplementedError(
-                    "Evolution.Multiset supports diagonal groups only. Map the evolution with "
-                    "Evolution.MapperFn instead."
+                continue
+            pair = _word_pair(terms)
+            if len(terms) == 1:
+                raise ValueError(
+                    "the group is not Hermitian: it holds a word without its adjoint, and its "
+                    "evolution would not be unitary"
                 )
+            if pair is not None and spec.variant == MultisetVariant.SORTED:
+                _sorted_word_evolution(
+                    circuit, slots, ancillas, *pair, time, spec.max_total, num_modes
+                )
+                continue
+            if pair is not None and _is_one_body(pair[0]):
+                _symmetrized_hopping(circuit, slots, ancillas, *pair, time)
+                continue
+            supported = (
+                "diagonal groups and a normal-ordered word with its adjoint"
+                if spec.variant == MultisetVariant.SORTED
+                else "diagonal groups and a one-body word b^+_c b_a with its adjoint"
+            )
+            raise NotImplementedError(
+                f"Evolution.Multiset supports {supported} under the {spec.variant} variant, not "
+                f"this group of {len(terms)} terms. Split the operator into such groups, or map "
+                "the evolution with Evolution.MapperFn instead."
+            )
         out_dag.compose(circuit_to_dag(circuit), qubits=list(qreg))
 
 
@@ -292,3 +361,252 @@ def _check_real(value: complex) -> None:
             "the group is not Hermitian: its diagonal has an imaginary part, and its evolution "
             "would not be unitary"
         )
+
+
+def _adjoint(word: Word) -> Word:
+    created, annihilated = _parts(word)
+    return _canonical(annihilated, created)
+
+
+def _net(word: Word) -> int:
+    """The change of the total boson number that a word causes."""
+    created, annihilated = _parts(word)
+    return len(created) - len(annihilated)
+
+
+def _word_pair(terms: list[tuple[Word, complex]]) -> tuple[Word, complex] | None:
+    r"""The word :math:`X` and coefficient :math:`c` of a group :math:`c X + c^* X^\dagger`.
+
+    Of the two words, :math:`X` is the one that does not lower the total boson number, whichever
+    the group holds first; the group is the same either way.
+    """
+    if len(terms) != 2:
+        return None
+    (word, coeff), (other, other_coeff) = terms
+    if _adjoint(word) != other:
+        return None
+    if abs(other_coeff - coeff.conjugate()) > IMAGINARY_TOLERANCE * max(1.0, abs(coeff)):
+        raise ValueError(
+            "the group is not Hermitian: the coefficient of the adjoint word is not the complex "
+            "conjugate of the word's, and its evolution would not be unitary"
+        )
+    return (other, other_coeff) if _net(word) < 0 else (word, coeff)
+
+
+def _is_one_body(word: Word) -> bool:
+    created, annihilated = _parts(word)
+    return len(created) == len(annihilated) == 1
+
+
+def _symmetrized_hopping(
+    circuit: QuantumCircuit,
+    slots: list[list[int]],
+    ancillas: Sequence[int],
+    word: Word,
+    coeff: complex,
+    time: float,
+) -> None:
+    """Rotates every slot between the labels of a one-body word, exactly."""
+    (created,), (annihilated,) = _parts(word)
+    mc.need_ancillas(ancillas, 1, "a one-body word")
+    phase = math.atan2(coeff.imag, coeff.real)
+    magnitude = time * abs(coeff)
+    for slot in slots:
+        with mc.two_level_frame(circuit, slot, annihilated + 1, created + 1) as frame:
+            # never empty: a word on two modes needs N >= 2, so a slot has at least two bits
+            every_value = [(value,) for value in range(1 << len(frame.rest))]
+
+            def angle(values: tuple[int, ...], rest_value=frame.rest_value) -> float:
+                return magnitude if values == (rest_value,) else 0.0
+
+            # with the source on |0> of the pivot, H = Re(c) X + Im(c) Y; on |1>, the Y part
+            # flips sign
+            circuit.rz(-frame.sign * phase, frame.pivot)
+            mc.load_rotation(
+                circuit, [frame.rest], angle, every_value, frame.pivot, "x", ancillas[0]
+            )
+            circuit.rz(frame.sign * phase, frame.pivot)
+
+
+def parity_class(occupation: int, step: int) -> int:
+    r"""The parity :math:`\lfloor n / \lvert \delta \rvert \rfloor \bmod 2` of an occupation.
+
+    A word that changes the occupation of a mode by :math:`\delta \neq 0` moves along a chain of
+    states on which this parity alternates, so it splits the links of the chain into two classes of
+    disjoint pairs.
+    """
+    if step == 0:
+        raise ValueError("the step of the occupation must not be zero")
+    return (occupation // abs(step)) % 2
+
+
+class _Word:
+    """The classical action of a normal-ordered word on the occupations of the modes it touches.
+
+    The word must not lower the total boson number (:func:`_word_pair` picks that one of a word
+    and its adjoint). If it raises it by ``net``, it acts only on states with room for ``net`` more
+    bosons, which in sorted slots is whether slot ``max_total - net`` is empty: the *room bit*, the
+    last of the values this class reads. A word that touches every mode of the register needs no
+    room bit, since the counters then hold the total boson number.
+    """
+
+    def __init__(self, word: Word, max_total: int, num_modes: int | None = None) -> None:
+        self.word = word
+        self.adjoint = _adjoint(word)
+        self.max_total = max_total
+        self.created, self.annihilated = _parts(word)
+        self.shift = word_shift(word)
+        self.modes = sorted({mode for _, mode in word})
+        self.net = _net(word)
+        if self.net < 0:
+            raise ValueError("the word must not lower the total boson number")
+        # the most bosons a state can hold for the word to act on it, and the slot that tells
+        self.limit = max_total - self.net
+        closed = num_modes is not None and len(self.modes) == num_modes
+        self.has_room_bit = self.net > 0 and not closed
+        # the parity mode: a mode whose occupation the word changes, by the smallest step
+        self.parity_mode = min(self.shift, key=lambda mode: (abs(self.shift[mode]), mode))
+
+    def occupation(self, values: tuple[int, ...]) -> dict[int, int]:
+        return dict(zip(self.modes, values[: len(self.modes)], strict=True))
+
+    def has_room(self, values: tuple[int, ...]) -> bool:
+        if self.has_room_bit:
+            return bool(values[-1])
+        return sum(values) <= self.limit
+
+    def domain(self) -> Iterator[tuple[int, ...]]:
+        """The values of the counters (and the room bit) of the Fock states in the truncation."""
+        for values in occupation_tuples(len(self.modes), self.max_total):
+            if not self.has_room_bit:
+                yield values
+                continue
+            if sum(values) <= self.limit:
+                yield (*values, 1)
+            yield (*values, 0)  # the other modes fill the room slot
+
+    def _apply(self, word: Word, occupation: dict) -> tuple[float, dict] | None:
+        # the counters see only the word's modes, so the truncation is the room's to enforce
+        return apply_word(word, occupation, 2 * self.max_total + len(self.word))
+
+    def forward(self, values: tuple[int, ...]) -> tuple[float, dict] | None:
+        """``X`` on a state, or ``None`` if it annihilates it or leaves the truncation."""
+        if not self.has_room(values):
+            return None
+        return self._apply(self.word, self.occupation(values))
+
+    def backward(self, values: tuple[int, ...]) -> tuple[float, dict] | None:
+        """The adjoint word on a state, or ``None`` if the state is not ``X`` of another one.
+
+        The adjoint does not raise the total boson number, so its image stays in the truncation.
+        """
+        return self._apply(self.adjoint, self.occupation(values))
+
+    def parity(self, source: dict) -> int:
+        """The class of the link from ``source``, the same for the word and for its adjoint.
+
+        It is the parity of the lower occupation of the parity mode on the link's two states.
+        """
+        step = self.shift[self.parity_mode]
+        return parity_class(source[self.parity_mode] + min(step, 0), step)
+
+    def _images(self) -> Iterator[dict]:
+        """The targets of the links within the truncation.
+
+        A state has a link if the word maps it into the truncation when the other modes are empty,
+        which is the case that leaves it the most room.
+        """
+        for values in occupation_tuples(len(self.modes), self.max_total):
+            image = apply_word(self.word, self.occupation(values), self.max_total)
+            if image is not None:
+                yield image[1]
+
+    def has_links(self) -> bool:
+        return next(self._images(), None) is not None
+
+    def acts_twice(self) -> bool:
+        """Whether some state within the truncation is the middle of a chain of links."""
+        return any(
+            apply_word(self.word, image, self.max_total) is not None for image in self._images()
+        )
+
+
+def word_needs_split(word: Word, max_total: int) -> bool:
+    """Whether a word's links form chains within the truncation, so that they need two classes.
+
+    The register is assumed to hold other modes, which can fill the slots.
+    """
+    return _Word(word if _net(word) >= 0 else _adjoint(word), max_total).acts_twice()
+
+
+def _sorted_word_evolution(
+    circuit: QuantumCircuit,
+    slots: list[list[int]],
+    ancillas: Sequence[int],
+    word: Word,
+    coeff: complex,
+    time: float,
+    max_total: int,
+    num_modes: int,
+) -> None:
+    """The evolution of ``c X + c^* X^dagger`` on sorted slots, by compute, rotate, uncompute."""
+    action = _Word(word, max_total, num_modes)
+    if not action.has_links():
+        return  # the word annihilates every state within the truncation
+    width = counter_width(max_total)
+    num_counters = len(action.modes)
+    room_bits = 1 if action.has_room_bit else 0
+    counters = _counters(ancillas, num_counters, width, "this word", extra=room_bits + 2)
+    registers = counters + ([[ancillas[num_counters * width]]] if room_bits else [])
+    flag = ancillas[num_counters * width + room_bits]
+    branch = ancillas[num_counters * width + room_bits + 1]
+    domain = list(action.domain())
+    domain_set = set(domain)
+    counts = list(occupation_tuples(num_counters, max_total))
+    classes = ({0}, {1}) if action.acts_twice() else ({0, 1},)
+    phase = math.atan2(coeff.imag, coeff.real)
+    magnitude = abs(coeff)
+    counter_of = dict(zip(action.modes, counters, strict=True))
+
+    def room(qc: QuantumCircuit) -> None:
+        """Computes or uncomputes the room bit of the current slots."""
+        if room_bits:
+            mc.flip_if_equal(qc, slots[action.limit], 0, registers[-1][0])
+
+    # the counters hold the occupations of the current slots throughout, so they are counted once
+    _count_modes(circuit, slots, action.modes, counters)
+    for parities in classes:
+
+        def is_target(values: tuple[int, ...], parities=parities) -> bool:
+            source = action.backward(values)
+            return source is not None and action.parity(source[1]) in parities
+
+        def angle(values: tuple[int, ...], parities=parities) -> float:
+            if values not in domain_set:
+                return 0.0
+            target = action.forward(values)
+            if target is None or action.parity(action.occupation(values)) not in parities:
+                return 0.0
+            return time * magnitude * target[0]
+
+        # V: flag the targets in the branch qubit, and move them back to their sources, updating
+        # the counters along with the labels, so that they hold the counts of the source
+        move = QuantumCircuit(circuit.num_qubits)
+        mc.flip_if(move, counters, is_target, branch, domain=counts)
+        controls = [(branch, 1)]
+        for mode in action.created:
+            mc.remove_label(move, slots, mode + 1, flag, controls)
+            mc.subtract_one(move, counter_of[mode], controls)
+        for mode in action.annihilated:
+            mc.insert_label(move, slots, mode + 1, flag, controls)
+            mc.add_one(move, counter_of[mode], controls)
+
+        circuit.compose(move, inplace=True)
+        # on |m, 0> and |m, 1> = |tau(m)>, H = alpha(m) (Re(c) X + Im(c) Y) on the branch qubit
+        room(circuit)
+        circuit.rz(-phase, branch)
+        mc.load_rotation(circuit, registers, angle, domain, branch, "x", flag)
+        circuit.rz(phase, branch)
+        room(circuit)
+        circuit.compose(move.inverse(), inplace=True)
+    _uncount_modes(circuit, slots, action.modes, counters)

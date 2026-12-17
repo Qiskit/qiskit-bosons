@@ -197,3 +197,31 @@ class TestWalsh(unittest.TestCase):
                 for t_out, t_in in itertools.product(range(2), repeat=2):
                     want[x | (t_out << 2), x | (t_in << 2)] = block[t_out, t_in]
             np.testing.assert_allclose(Operator(qc).data, want, atol=1e-12, err_msg=axis)
+
+    def test_load_rotation_by_series_and_by_lookup(self):
+        """A full domain takes the Walsh series, a single tuple the lookup; both are exact there."""
+        pauli = np.array([[0, -1j], [1j, 0]])
+        rng = np.random.default_rng(5)
+        table = rng.uniform(-2, 2, size=(4, 4))
+        everything = list(itertools.product(range(4), repeat=2))
+        for domain, uses_flag in [(everything, False), ([(2, 1)], True)]:
+
+            def angle(values, domain=domain):
+                return table[values] if values in domain else 0.0
+
+            qc = QuantumCircuit(6)
+            mc.load_rotation(qc, [[0, 1], [2, 3]], angle, domain, 4, "y", 5)
+            self.assertEqual(
+                any(5 in [qc.find_bit(q).index for q in i.qubits] for i in qc), uses_flag
+            )
+            operator = Operator(qc).data
+            for first, second in domain:
+                x = first | (second << 2)
+                block = expm(-1j * table[first, second] * pauli)
+                for t_out, t_in in itertools.product(range(2), repeat=2):
+                    got = operator[x | (t_out << 4), x | (t_in << 4)]
+                    self.assertAlmostEqual(got, block[t_out, t_in], places=12)
+
+    def test_load_rotation_unknown_axis(self):
+        with pytest.raises(ValueError, match="unknown rotation axis"):
+            mc.load_rotation(QuantumCircuit(3), [[0]], lambda values: 1.0, [(1,)], 1, "w", 2)

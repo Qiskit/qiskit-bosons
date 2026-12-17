@@ -446,3 +446,56 @@ def apply_rotation(
     elif axis == "y":
         qc.h(target)
         qc.s(target)
+
+
+def mcx_cost(num_controls: int) -> int:
+    """An estimate of the ``CX`` count of a multi-controlled ``X`` once Qiskit synthesizes it.
+
+    Measured with idle qubits around, which the synthesis borrows as auxiliaries: 6 per control
+    beyond the first.
+    """
+    return max(1, 6 * (num_controls - 1))
+
+
+def load_rotation(
+    qc: QuantumCircuit,
+    registers: Sequence[Register],
+    angle: Callable[[tuple[int, ...]], float],
+    domain: Iterable[tuple[int, ...]],
+    target: int,
+    axis: str,
+    flag: int,
+) -> None:
+    r"""Applies :math:`e^{-i \beta(x) P}` on ``target``, with :math:`\beta(x)` set by ``registers``.
+
+    ``angle`` gives :math:`\beta` for every tuple of register values; outside ``domain``, its
+    tuples are taken to never occur, and the rotation there is whatever is cheapest. This picks
+    the cheaper of two loaders by an estimate of their ``CX`` counts:
+
+    - a Walsh series over all register values, as :func:`apply_rotation`, which costs about the
+      number of qubits per term, and has a term per bitmask unless the angles are structured;
+    - a lookup over the tuples of ``domain`` with a nonzero angle: per tuple, a multi-controlled
+      ``X`` onto ``flag``, a rotation controlled by ``flag``, and the multi-controlled ``X``
+      again. ``flag`` must start in zero, and it ends in zero.
+    """
+    if axis not in ("x", "y", "z"):
+        raise ValueError(f"unknown rotation axis {axis!r}")
+    qubits = [qubit for register in registers for qubit in register]
+    table = tabulate(registers, angle)
+    coefficients = walsh_coefficients(table)
+    walsh_cost = sum(
+        2 * bin(mask).count("1")
+        for mask in range(len(coefficients))
+        if abs(coefficients[mask]) >= WALSH_TOLERANCE
+    )
+    entries = [(tuple(values), angle(tuple(values))) for values in domain]
+    entries = [(values, beta) for values, beta in entries if abs(beta) >= WALSH_TOLERANCE]
+    lookup_cost = len(entries) * (2 * mcx_cost(len(qubits)) + 2)
+    if walsh_cost <= lookup_cost:
+        apply_rotation(qc, qubits, table, target, axis)
+        return
+    for values, beta in entries:
+        selected = joint_controls(registers, values)
+        mcx(qc, selected, flag)
+        apply_rotation(qc, [flag], np.array([0.0, beta]), target, axis)
+        mcx(qc, selected, flag)
