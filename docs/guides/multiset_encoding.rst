@@ -417,14 +417,89 @@ exact for two bosons:
 The two registers hold the same physics on 4 and 6 qubits. On larger registers the qubit saving
 grows, together with the gate overhead discussed earlier.
 
+Synthesize evolutions without Pauli terms
+-----------------------------------------
+
+The gate overhead comes from the Pauli route: the mapper writes every term out on whole slots.
+With ``evolution_method="Multiset"``, the preset synthesizes every evolution with
+:class:`~qiskit_bosons.transpiler.passes.synthesis.MultisetEvolutionSynthesis` instead, which builds
+it from reversible circuits. These count the occupations of the modes a group acts on into ancilla
+registers and load the evolution from the counts. The preset reserves the ancillas after the slots,
+and with them it also prepares symmetrized states with a recursion instead of a
+:class:`~qiskit.circuit.library.StatePreparation`. Lower the same circuit:
+
+.. plot::
+   :context:
+   :nofigs:
+   :include-source:
+
+   >>> native = generate_preset_multiset_pass_manager(spec, evolution_method="Multiset")
+   >>> native.qubit = PassManager()
+   >>> native_lowered = native.run(circuit)
+   >>> native_lowered.num_qubits, "PauliEvolution" in native_lowered.count_ops()
+   (13, False)
+
+The ancillas end in zero, so the slots hold the same state as before:
+
+.. plot::
+   :context:
+   :nofigs:
+   :include-source:
+
+   >>> native_state = Statevector(native_lowered).data
+   >>> bool(np.allclose(native_state[: 2**4], state.data))
+   True
+   >>> bool(np.allclose(native_state[2**4 :], 0))
+   True
+
+The plugin supports groups that are diagonal in the Fock basis, such as the on-site interaction,
+and groups of one word and its adjoint, such as a hopping bond. Under the symmetrized variant, the
+word must move a single boson, and a hopping bond becomes exactly one two-level rotation per slot,
+whose cost does not depend on :math:`N`. Under the sorted variant, any word works, but a word that
+can act twice within the truncation is split into two parts, which adds an error of order
+:math:`t^2` per step that vanishes as the number of steps grows. The plugin raises a
+:class:`NotImplementedError` for any other group, and a :class:`ValueError` for an operator that is
+not in normal order.
+
+The native route costs ancillas. To see where it pays off, add it to the comparison of the
+Bose-Hubbard step from earlier:
+
+.. plot::
+   :context:
+   :nofigs:
+   :include-source:
+
+   >>> pipelines["multiset, symmetrized, native"] = generate_preset_multiset_pass_manager(
+   ...     MultisetSpec(2, "symmetrized"), evolution_method="Multiset", **options
+   ... )
+   >>> results = {name: costs(pass_manager) for name, pass_manager in pipelines.items()}
+   >>> # at 32 sites, the native route needs fewer CX gates than the Pauli route
+   >>> native_cx = results["multiset, symmetrized, native"][1][-1]
+   >>> bool(native_cx < results["multiset, symmetrized"][1][-1])
+   True
+
+.. plot::
+   :context: close-figs
+   :alt: The two log-log plots of the earlier cost comparison, with the native route added. The native route needs a constant number of ancillas more than the Pauli route, and fewer CX gates from 8 sites on, about as many as the unprojected unary encoding, fewer than the projected unary encoding and more than the Gray encoding.
+
+   >>> plot_costs(results)
+   <Figure size ... with 2 Axes>
+
+The native route needs a fixed number of ancillas on top of the slots, and from about 8 sites on
+fewer ``CX`` gates than the Pauli route, a saving that grows with the number of modes. It needs
+fewer gates than the ``"unary_projected"`` occupation encoding and comes close to the
+``"unary_unprojected"`` one, but the ``"gray"`` encoding stays cheaper in gates, so the multiset
+encoding remains the choice when qubits, not gates, are the binding constraint.
+
 Next steps
 ----------
 
 - Read :ref:`mappers_explanation` for the occupation encodings that this guide compares against.
 - See :ref:`transpilation_explanation` for the stages of a preset pipeline and how to replace them.
 - Consult the API reference of :class:`~qiskit_bosons.mappers.MultisetSpec`,
-  :func:`~qiskit_bosons.mappers.library.multiset_encoding` and
-  :func:`~qiskit_bosons.transpiler.presets.generate_preset_multiset_pass_manager`.
+  :func:`~qiskit_bosons.mappers.library.multiset_encoding`,
+  :func:`~qiskit_bosons.transpiler.presets.generate_preset_multiset_pass_manager` and
+  :class:`~qiskit_bosons.transpiler.passes.synthesis.MultisetEvolutionSynthesis`.
 
 .. [1] S. Bravyi, A. Byrne, M. Zayats, and S. Zhuk, Quantum algorithms for stochastic nonlinear
        differential equations (2026), `arXiv:2606.08349 <https://arxiv.org/abs/2606.08349>`_,
