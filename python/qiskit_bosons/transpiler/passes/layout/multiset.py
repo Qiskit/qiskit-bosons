@@ -38,20 +38,38 @@ class MultisetB2QLayout(BosonicDAGCircuitPass):
        All modes share the slots and the one cutoff :math:`p` of the total boson number, so
        reordering the modes with :class:`.RelabelModes` cannot attach a truncation to the wrong
        mode, and this pass accepts a relabeled circuit.
+
+    .. rubric:: Ancillas
+
+    The native multiset synthesis plugins compute occupations and comparisons into helper qubits.
+    This layout reserves :attr:`num_ancillas` of them per register, right after the slots: qubits
+    :attr:`.MultisetSpec.total_width` onward. Every plugin returns them to zero, so the plugins can
+    share them. A plugin that only maps operators leaves them idle, like any surplus qubit of a
+    register.
     """
 
-    def __init__(self, spec: MultisetSpec) -> None:
+    def __init__(self, spec: MultisetSpec, *, num_ancillas: int = 0) -> None:
         """Initializing this transpiler pass can be done with the arguments listed below.
 
         Args:
             spec: the :class:`.MultisetSpec` with the cutoff of the total boson number and the
                 variant. A spec that fixes the number of modes only supports circuits whose
                 registers have exactly that many modes.
+            num_ancillas: the number of helper qubits reserved after the slots of every register.
+
+        Raises:
+            ValueError: if ``num_ancillas`` is negative.
         """
         super().__init__()
 
+        if num_ancillas < 0:
+            raise ValueError(f"the number of ancillas must not be negative, not {num_ancillas}")
+
         self.spec = spec
         """The :class:`.MultisetSpec` this layout is derived from."""
+
+        self.num_ancillas = num_ancillas
+        """The number of helper qubits reserved after the slots of every register."""
 
     def run(self, dag: BosonicDAGCircuit) -> BosonicDAGCircuit:
         """Runs this analysis pass.
@@ -69,7 +87,8 @@ class MultisetB2QLayout(BosonicDAGCircuitPass):
         layout: B2QLayout = {}
         for breg in dag.qregs.values():
             # resolving checks the number of modes of a spec that fixes it
-            layout[breg] = QuantumRegister(self.spec.resolve(len(breg)).total_width, "q")
+            width = self.spec.resolve(len(breg)).total_width
+            layout[breg] = QuantumRegister(width + self.num_ancillas, "q")
 
         self.property_set["b2q_layout"] = layout
 

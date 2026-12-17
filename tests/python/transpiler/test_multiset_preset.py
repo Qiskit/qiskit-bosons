@@ -97,6 +97,28 @@ class TestLayout(unittest.TestCase):
         with pytest.raises(ValueError):
             pass_manager.run(BosonicCircuit(2))
 
+    def test_ancillas_follow_the_slots(self):
+        """The reserved ancillas widen every register and stay idle under the mapper."""
+        spec = MultisetSpec(MAX_TOTAL, "symmetrized")
+        circuit = BosonicCircuit(NUM_SITES)
+        circuit.append(InitializeModes(OCCUPATION), circuit.modes)
+        circuit.append(Evolution(NUM_SITES, bose_hubbard(), time=0.2), circuit.modes)
+        circuit = circuit.decompose()
+
+        plain = Statevector(without_qubit_stage(spec).run(circuit)).data
+        pass_manager = generate_preset_multiset_pass_manager(spec, num_ancillas=2)
+        pass_manager.qubit = PassManager()
+        lowered = pass_manager.run(circuit)
+        self.assertEqual(lowered.num_qubits, 4 + 2)
+        # the ancillas are the highest qubits, so the state is the plain one padded with zeros
+        np.testing.assert_allclose(Statevector(lowered).data[: len(plain)], plain, atol=1e-10)
+
+    def test_negative_ancillas(self):
+        with pytest.raises(ValueError, match="must not be negative"):
+            generate_preset_multiset_pass_manager(
+                MultisetSpec(MAX_TOTAL, "sorted"), num_ancillas=-1
+            )
+
 
 class TestInitializeModes(unittest.TestCase):
     def test_sorted_prepares_the_basis_state(self):

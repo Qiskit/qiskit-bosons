@@ -31,7 +31,9 @@ from ..passes import (
 )
 
 
-def generate_preset_multiset_pass_manager(spec: MultisetSpec, **kwargs) -> MultiStagePassManager:
+def generate_preset_multiset_pass_manager(
+    spec: MultisetSpec, *, num_ancillas: int = 0, **kwargs
+) -> MultiStagePassManager:
     """Generates a preset transpiler pipeline for a multiset encoding, from a :class:`.MultisetSpec`.
 
     The pipeline has the stages of :func:`.generate_preset_occupation_pass_manager`, with the
@@ -61,6 +63,8 @@ def generate_preset_multiset_pass_manager(spec: MultisetSpec, **kwargs) -> Multi
 
     Args:
         spec: the :class:`.MultisetSpec` with the cutoff of the total boson number and the variant.
+        num_ancillas: the number of helper qubits that the layout reserves after the slots of every
+            register (see :class:`.MultisetB2QLayout`).
         kwargs: any additional keyword arguments are forwarded to
             :external:func:`~qiskit.transpiler.generate_preset_pass_manager` whose output is used
             for the ``qubit`` stage. Without any, that stage uses Qiskit's defaults.
@@ -70,7 +74,7 @@ def generate_preset_multiset_pass_manager(spec: MultisetSpec, **kwargs) -> Multi
     """
     optimization = BosonicPassManager(B2BSynthesis({"ModeRotation": "Clements"}))
 
-    layout = BosonicPassManager(MultisetB2QLayout(spec))
+    layout = BosonicPassManager(MultisetB2QLayout(spec, num_ancillas=num_ancillas))
 
     config: B2QSynthesisConfig = {
         "Evolution": ("MapperFn", (functools.partial(_map, spec=spec),)),
